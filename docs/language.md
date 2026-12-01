@@ -130,6 +130,7 @@ array (EXPR | none) TYPE            nest for more dimensions
 const TYPE                          "const ptr T" is a constant pointer,
                                     "ptr const T" points at a constant
 volatile TYPE                       reads and writes are never elided
+atomic TYPE                         _Atomic (C11); single-threaded use only, see concurrency
 restrict ptr TYPE                   pointer-only: no other pointer aliases it
 structt NAME   uniont NAME   enumt NAME   named NAME
 fnptr RETURNTYPE PARAMTYPE* end
