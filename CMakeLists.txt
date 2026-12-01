@@ -6,13 +6,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(ZLIB REQUIRED)
 
-add_library(paintbrush OBJECT
+add_executable(paintbrush
+  src/main.cpp
   src/image.cpp
   src/canvas.cpp
   src/painter.cpp
-  src/compiler.cpp
-  src/assembler.cpp)
+  src/assembler.cpp
+  src/compiler.cpp)
 target_link_libraries(paintbrush PRIVATE ZLIB::ZLIB)
 if(NOT MSVC)
   target_compile_options(paintbrush PRIVATE -Wall -Wextra)
 endif()
+
+install(TARGETS paintbrush RUNTIME DESTINATION bin)

@@ -1,0 +1,185 @@
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <cerrno>
+#include <csignal>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "assembler.h"
+#include "canvas.h"
+#include "compiler.h"
+#include "image.h"
+#include "opcodes.h"
+#include "painter.h"
+
+namespace fs = std::filesystem;
+
+namespace {
+
+constexpr const char* kUsage =
+    "usage:\n"
+    "  paintbrush PROGRAM.png -o OUT.c          generate C\n"
+    "  paintbrush PROGRAM.png --run [--cc CC]   compile and run\n"
+    "  paintbrush asm SOURCE.pbt -o OUT.png     paint a program\n"
+    "      [--onto PICTURE.png] [--cells N] [--seed N]\n"
+    "      [--layout NAME]                      see: paintbrush layouts\n"
+    "  paintbrush dis PROGRAM.png [-o OUT.pbt]\n"
+    "  paintbrush zoom IN.png FACTOR OUT.png    enlarged copy for viewing\n"
+    "  paintbrush patterns                      list instruction patterns\n";
+
+std::string read_text(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) throw std::runtime_error(path + ": cannot open file");
+    return {std::istreambuf_iterator<char>(in), {}};
+}
+
+void write_text(const std::string& path, const std::string& text) {
+    std::ofstream out(path, std::ios::binary);
+    out << text;
+    out.close();
+    if (!out) throw std::runtime_error(path + ": cannot write file");
+}
+
+uint64_t number(const std::string& option, const std::string& text) {
+    if (text.empty() || text.size() > 18 || text.find_first_not_of("0123456789") != std::string::npos)
+        throw std::runtime_error(option + " takes a whole number");
+    return std::stoull(text);
+}
+
+// Runs argv directly (no shell) and returns its exit status.
+int spawn(const std::vector<std::string>& args) {
+    std::vector<char*> argv;
+    for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
+    argv.push_back(nullptr);
+    const pid_t pid = fork();
+    if (pid < 0) throw std::runtime_error("cannot start " + args[0]);
+    if (pid == 0) {
+        execvp(argv[0], argv.data());
+        std::cerr << "paintbrush: cannot execute " << args[0] << ": " << std::strerror(errno) << "\n";
+        _exit(127);
+    }
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0)
+        if (errno != EINTR) throw std::runtime_error("lost track of " + args[0]);
+    if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+    return WEXITSTATUS(status);
+}
+
+struct TempDir {
+    TempDir() {
+        std::string pattern = (fs::temp_directory_path() / "paintbrush-XXXXXX").string();
+        if (!mkdtemp(pattern.data())) throw std::runtime_error("cannot create a temporary directory");
+        path = pattern;
+    }
+    ~TempDir() {
+        std::error_code ignored;
+        fs::remove_all(path, ignored);
+    }
+    fs::path path;
+};
+
+int run_program(const pb::Program& program, const std::string& source, const std::string& cc) {
+    const TempDir temp;
+    const std::string c_file = (temp.path / "program.c").string();
+    const std::string binary = (temp.path / "program").string();
+    write_text(c_file, program.c_source);
+    std::vector<std::string> build{cc, "-std=c11", "-O1", "-ffp-contract=off", "-w", c_file};
+    const fs::path parent = fs::path(source).parent_path();
+    for (const auto& link : program.link_sources)
+        build.push_back(((parent.empty() ? fs::path(".") : parent) / link).string());
+    build.insert(build.end(), {"-lm", "-o", binary});
+    if (spawn(build) != 0) throw std::runtime_error(source + ": the C compiler rejected the program");
+    return spawn({binary});
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    try {
+        std::vector<std::string> args(argv + 1, argv + argc);
+        std::string output, cc = std::getenv("PAINTBRUSH_CC") ? std::getenv("PAINTBRUSH_CC") : "cc";
+        bool run = false;
+        pb::PaintOptions paint;
+        std::string onto;
+        std::vector<std::string> positional;
+        for (size_t i = 0; i < args.size(); ++i) {
+            const std::string& a = args[i];
+            const auto value = [&]() {
+                if (++i >= args.size()) throw std::runtime_error(a + " needs a value");
+                return args[i];
+            };
+            if (a == "-o") output = value();
+            else if (a == "--cc") cc = value();
+            else if (a == "--run") run = true;
+            else if (a == "--onto") onto = value();
+            else if (a == "--layout") {
+                const std::string name = value();
+                const auto* found = std::find(std::begin(pb::kLayoutNames), std::end(pb::kLayoutNames), name);
+                if (found == std::end(pb::kLayoutNames)) throw std::runtime_error("unknown layout " + name);
+                paint.layout = int(found - std::begin(pb::kLayoutNames));
+            }
+            else if (a == "--seed") paint.seed = number(a, value());
+            else if (a == "--cells") {
+                const uint64_t cells = number(a, value());
+                if (cells < 1 || cells > pb::kMaxCells) throw std::runtime_error("--cells takes 1 to 819");
+                paint.cells = uint32_t(cells);
+            }
+            else if (a == "-h" || a == "--help") {
+                std::cout << kUsage;
+                return 0;
+            } else if (a.size() > 1 && a[0] == '-') {
+                throw std::runtime_error("unknown option " + a);
+            } else {
+                positional.push_back(a);
+            }
+        }
+        const std::string command = positional.empty() ? "" : positional[0];
+        if (command == "asm" && positional.size() == 2 && !output.empty()) {
+            pb::Image picture;
+            if (!onto.empty()) {
+                picture = pb::read_png(onto);
+                paint.picture = &picture;
+            }
+            pb::write_png(output, pb::assemble(read_text(positional[1]), positional[1], paint));
+        } else if (command == "dis" && positional.size() == 2) {
+            const std::string text = pb::disassemble(pb::read_png(positional[1]), positional[1]);
+            if (output.empty()) std::cout << text;
+            else write_text(output, text);
+        } else if (command == "zoom" && positional.size() == 4) {
+            const pb::Image in = pb::read_png(positional[1]);
+            const unsigned long factor = std::stoul(positional[2]);
+            if (factor < 1 || factor > 4096 / in.side)
+                throw std::runtime_error("zoomed canvas must stay within 4096 pixels");
+            pb::Image out;
+            out.side = in.side * uint32_t(factor);
+            for (uint32_t y = 0; y < out.side; ++y)
+                for (uint32_t x = 0; x < out.side; ++x)
+                    out.pixels.push_back(in.pixels[(y / factor) * in.side + x / factor]);
+            pb::write_png(positional[3], out);
+        } else if (command == "layouts" && positional.size() == 1) {
+            for (const char* name : pb::kLayoutNames) std::puts(name);
+        } else if (command == "patterns" && positional.size() == 1) {
+            for (const auto& info : pb::kOps) std::printf("%s %06X\n", info.mnemonic, info.pattern);
+        } else if (positional.size() == 1 && (run || !output.empty())) {
+            const pb::Program program = pb::compile(pb::read_png(command), command);
+            if (!output.empty()) write_text(output, program.c_source);
+            if (run) return run_program(program, command, cc);
+        } else {
+            std::cerr << kUsage;
+            return 2;
+        }
+        return 0;
+    } catch (const std::exception& error) {
+        std::cerr << "paintbrush: " << error.what() << "\n";
+        return 1;
+    }
+}
