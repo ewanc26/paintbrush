@@ -19,3 +19,9 @@ if(NOT MSVC)
 endif()
 
 install(TARGETS paintbrush RUNTIME DESTINATION bin)
+
+enable_testing()
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_test(NAME differential
+  COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/scripts/run_differential_tests.py
+          --binary $<TARGET_FILE:paintbrush>)
