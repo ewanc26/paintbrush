@@ -533,6 +533,21 @@ private:
             }
             case Op::Sizeof_: return "(sizeof(" + typed("") + "))";
             case Op::Alignof_: return "(_Alignof(" + typed("") + "))";
+            case Op::Generic_: {
+                // generic CONTROL (TYPE RESULT)* [default RESULT] end
+                const std::string control = expression();
+                std::string pairs, fallback;
+                while (!accept(Op::End_)) {
+                    if (accept(Op::Default_)) {
+                        fallback = expression();
+                        continue;
+                    }
+                    const std::string type = typed("");
+                    pairs += type + ": " + expression() + ", ";
+                }
+                if (fallback.empty()) fail_at((look(), at_), "generic needs a default result");
+                return "_Generic(" + control + ", " + pairs + "default: " + fallback + ")";
+            }
             case Op::Compound_: {
                 // A type, then a braced list: (T){ ... }
                 const std::string type = typed("");
