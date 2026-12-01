@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**68 of 120 implemented**, 0 partial, 52 planned.
+**72 of 120 implemented**, 0 partial, 48 planned.
 
 ## Language
 
@@ -119,14 +119,14 @@ where calling C might already cover them.
 
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
-| `lib.assert` | C99 | planned |  |
+| `lib.assert` | C99 | implemented | assert from <assert.h>, called through extern, matches C in a differential test. NDEBUG behaviour is not separately tested. |
 | `lib.complex` | C99 | planned |  |
 | `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
 | `lib.errno` | C99 | planned |  |
 | `lib.fenv` | C99 | planned |  |
-| `lib.float` | C99 | planned |  |
+| `lib.float` | C99 | implemented | Floating-point limits from <float.h>, used as values through extern, match C in a differential test. |
 | `lib.inttypes` | C99 | planned |  |
-| `lib.limits` | C99 | planned |  |
+| `lib.limits` | C99 | implemented | Integer limits from <limits.h>, used as values through extern, match C in a differential test. |
 | `lib.locale` | C99 | planned |  |
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
 | `lib.setjmp` | C99 | planned |  |
@@ -140,7 +140,7 @@ where calling C might already cover them.
 | `lib.stdio` | C99 | implemented | Output and input through <stdio.h> (printf, scanf, getchar) match C in differential tests. |
 | `lib.stdlib` | C99 | implemented | Exit with a status through <stdlib.h> matches C in a differential test. |
 | `lib.stdnoreturn` | C11 | planned |  |
-| `lib.string` | C99 | planned |  |
+| `lib.string` | C99 | implemented | strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested. |
 | `lib.tgmath` | C99 | planned |  |
 | `lib.threads` | C11 | planned |  |
 | `lib.time` | C99 | planned |  |
