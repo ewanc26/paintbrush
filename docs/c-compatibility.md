@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**50 of 120 implemented**, 0 partial, 70 planned.
+**51 of 120 implemented**, 0 partial, 69 planned.
 
 ## Language
 
@@ -19,7 +19,7 @@ where calling C might already cover them.
 | `types.floating-model` | C99 | planned |  |
 | `types.complex` | C99 | planned |  |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
-| `types.nullptr` | C23 | planned |  |
+| `types.nullptr` | C23 | implemented | The C23 nullptr constant converts to pointers and compares equal to null pointers, matching C23 in differential tests. The nullptr_t type name is not provided, and C23 default initialisation of nullptr_t objects is not exposed. |
 | `types.object-representation` | C99 | planned |  |
 | `types.sizeof-alignof` | C99 | implemented | Alignment of a type matches C _Alignof, and objects can be given a stronger alignment with alignas, checked against C _Alignas in differential tests. Alignment of expressions, struct fields and _Alignas on types remain pending. |
 | `types.qualifiers` | C11 | implemented | volatile objects and restrict-qualified pointers match C in differential tests. Qualified array-typedef compatibility rules and _Atomic remain pending. |

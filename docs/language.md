@@ -191,6 +191,7 @@ text and other pointers as addresses.
 | `generic EXPR (TYPE EXPR)* default EXPR end` | `_Generic(...)` |
 | `vaarg LIST TYPE` | `va_arg(LIST, T)` |
 | `typeof EXPR` (a type) | `typeof(EXPR)` |
+| `nullptr` | `nullptr` (C23) |
 | `call NAME a* end` | call by name |
 | `callp EXPR a* end` | call through a function pointer |
 | `true false null` | |
