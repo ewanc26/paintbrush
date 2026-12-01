@@ -316,6 +316,8 @@ private:
             out += line_directive(where);
             std::string type = typed("\x01");
             type.replace(type.find('\x01'), 1, declare());
+            // field TYPE NAME [bits WIDTH]: a bit-field of WIDTH bits.
+            if (accept(Op::Bits_)) type += " : " + expression();
             out += pad + "    " + type + ";\n";
         }
         return out + pad + "};\n";

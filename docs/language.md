@@ -88,7 +88,7 @@ main stmt* end                                   exactly one
 [inline] [noreturn] func TYPE NAME (param TYPE NAME)* stmt* end
                                                  inline: static inline; noreturn: _Noreturn
 extern "header" TYPE NAME "symbol" TYPE* end
-struct NAME (field TYPE NAME)* end
+struct NAME (field TYPE NAME [bits N])* end   bits N: a bit-field of N bits
 union  NAME (field TYPE NAME)* end
 enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME

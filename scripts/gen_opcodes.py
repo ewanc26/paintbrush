@@ -33,6 +33,7 @@ static_assert
 inline noreturn
 compound
 generic
+bits
 """.split()
 
 
