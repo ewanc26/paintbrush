@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**73 of 120 implemented**, 0 partial, 47 planned.
+**74 of 120 implemented**, 0 partial, 46 planned.
 
 ## Language
 
@@ -122,7 +122,7 @@ where calling C might already cover them.
 | `lib.assert` | C99 | implemented | assert from <assert.h>, called through extern, matches C in a differential test. NDEBUG behaviour is not separately tested. |
 | `lib.complex` | C99 | planned |  |
 | `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
-| `lib.errno` | C99 | planned |  |
+| `lib.errno` | C99 | implemented | errno from <errno.h> is read and written through extern, and set by strtol on overflow, matching C in a differential test. Other error codes and errno in threads are not separately tested. |
 | `lib.fenv` | C99 | planned |  |
 | `lib.float` | C99 | implemented | Floating-point limits from <float.h>, used as values through extern, match C in a differential test. |
 | `lib.inttypes` | C99 | planned |  |
