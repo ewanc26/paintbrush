@@ -168,12 +168,16 @@ private:
     // ---- types -----------------------------------------------------------
 
     // Builds a C declarator for `inner` having the type at the cursor.
-    std::string typed(const std::string& inner, bool is_const = false) {
+    // `quals` are the qualifiers written before the type, applied to whatever
+    // this declarator names: on a pointer they follow the '*', as in C.
+    std::string typed(const std::string& inner, const std::string& quals = "") {
         const Depth guard(*this);
         const size_t where = (look(), at_);
         const Op op = take();
-        const std::string q = is_const ? "const " : "";
+        const std::string& q = quals;
         const auto base = [&](const std::string& spelling) {
+            if (q.find("restrict") != std::string::npos)
+                fail_at(where, "restrict applies to pointers only");
             return q + spelling + (inner.empty() ? "" : " " + inner);
         };
         // Arrays and function pointers bind tighter than '*'.
@@ -199,14 +203,16 @@ private:
             case Op::Uniont_: return base("union " + use());
             case Op::Enumt_: return base("enum " + use());
             case Op::Named_: return base(use());
-            case Op::Const_: return typed(inner, true);
-            case Op::Ptr_: return typed(std::string("*") + (is_const ? "const " : "") + inner);
+            case Op::Const_: return typed(inner, q + "const ");
+            case Op::Volatile_: return typed(inner, q + "volatile ");
+            case Op::Restrict_: return typed(inner, q + "restrict ");
+            case Op::Ptr_: return typed("*" + q + inner);
             case Op::Array_: {
                 const std::string extent = accept(Op::None_) ? "" : expression();
-                return typed(grouped + "[" + extent + "]", is_const);
+                return typed(grouped + "[" + extent + "]", q);
             }
             case Op::Fnptr_: {
-                const std::string result_inner = "(*" + std::string(is_const ? "const " : "") + inner + ")";
+                const std::string result_inner = "(*" + q + inner + ")";
                 // The return type precedes the parameters in the stream but
                 // wraps them in C, so parse it into a placeholder first.
                 const std::string result = typed("\x01");

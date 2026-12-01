@@ -2,6 +2,7 @@
 """CLI, canvas-format and diagnostic tests. Usage: tests/smoke.py PAINTBRUSH"""
 
 import itertools
+import re
 import pathlib
 import struct
 import subprocess
@@ -245,10 +246,10 @@ def main():
         wrong = 'main\n  let int $n 1\n  println deref $n\nend\n'
         text.write_text(wrong)
         result = run(text, "--run")
-        check("text type error", f"{text}:3: ".encode() in result.stderr and b"c_" not in result.stderr, result.stderr)
+        check("text type error", f"{text}:3: ".encode() in result.stderr and not re.search(rb"\bc_[0-9A-F]{6}\b", result.stderr), result.stderr)
         run("asm", text, "-o", image)
         result = run(image, "--run")
-        check("canvas type error", b": cell (" in result.stderr and b"c_" not in result.stderr, result.stderr)
+        check("canvas type error", b": cell (" in result.stderr and not re.search(rb"\bc_[0-9A-F]{6}\b", result.stderr), result.stderr)
         for source, expected in [
             ("main println $ghost end", b":1: name $ghost"),
             ("func int $f return 1 end\nmain let ptr int $p $f end", b":2: "),
@@ -257,6 +258,9 @@ def main():
             text.write_text(source)
             result = run(text, "--run")
             check(f"diagnostic {source!r}", result.returncode == 1 and expected in result.stderr, result.stderr)
+        text.write_text("var restrict int $x\nmain end")
+        result = run(text, "--run")
+        check("restrict on a non-pointer", result.returncode == 1 and b"restrict applies to pointers" in result.stderr, result.stderr)
         text.write_text('main println "direct" end')
         check("run text directly", run(text, "--run").stdout == b"direct\n")
 

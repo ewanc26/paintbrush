@@ -27,6 +27,7 @@ set opset preinc predec postinc postdec
 addr deref index member arrow cast sizeof sizeofe call callp
 lit chr str num true false null
 print println readint readnum readchar ateof
+volatile restrict
 """.split()
 
 
