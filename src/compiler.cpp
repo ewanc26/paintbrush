@@ -533,6 +533,13 @@ private:
             }
             case Op::Sizeof_: return "(sizeof(" + typed("") + "))";
             case Op::Alignof_: return "(_Alignof(" + typed("") + "))";
+            case Op::Compound_: {
+                // A type, then a braced list: (T){ ... }
+                const std::string type = typed("");
+                const size_t where = (look(), at_);
+                if (peek() != Op::List_) fail_at(where, "compound literal needs a list");
+                return "((" + type + ")" + initializer() + ")";
+            }
             case Op::Sizeofe_: return "(sizeof " + expression() + ")";
             case Op::Call_:
             case Op::Callp_: {

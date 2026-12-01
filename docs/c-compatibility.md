@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**42 of 120 implemented**, 0 partial, 78 planned.
+**43 of 120 implemented**, 0 partial, 77 planned.
 
 ## Language
 
@@ -50,7 +50,7 @@ where calling C might already cover them.
 | `expr.conditional` | C99 | implemented | The conditional operator. |
 | `expr.sequencing` | C23 | planned |  |
 | `expr.function-calls` | C99 | planned |  |
-| `expr.compound-literals` | C99 | planned |  |
+| `expr.compound-literals` | C99 | implemented | Compound literals of struct and array type, used as arguments and subscripted, match C in differential tests. Compound literals with an incomplete array type and designated forms beyond the initializer grammar remain pending. |
 | `expr.generic-selection` | C11 | planned |  |
 | `expr.nullptr-conversions` | C23 | planned |  |
 | `decl.explicit-declarations` | C99 | planned |  |
