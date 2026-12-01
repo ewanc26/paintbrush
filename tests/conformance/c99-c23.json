@@ -85,7 +85,7 @@
     {"id": "lib.assert", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_limits_float_string.png"], "note": "assert from <assert.h>, called through extern, matches C in a differential test. NDEBUG behaviour is not separately tested."},
     {"id": "lib.complex", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.ctype", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/ffi_call.png"], "note": "Calls to <ctype.h> (toupper) match C in a differential test."},
-    {"id": "lib.errno", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "lib.errno", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_errno.png"], "note": "errno from <errno.h> is read and written through extern, and set by strtol on overflow, matching C in a differential test. Other error codes and errno in threads are not separately tested."},
     {"id": "lib.fenv", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.float", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_limits_float_string.png"], "note": "Floating-point limits from <float.h>, used as values through extern, match C in a differential test."},
     {"id": "lib.inttypes", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
