@@ -120,7 +120,7 @@ where calling C might already cover them.
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
 | `lib.assert` | C99 | implemented | assert from <assert.h>, called through extern, matches C in a differential test. NDEBUG behaviour is not separately tested. |
-| `lib.complex` | C99 | planned |  |
+| `lib.complex` | C99 | planned | Needs complex-number literals and the complex type in the grammar, which Paintbrush does not have. It stays planned. |
 | `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
 | `lib.errno` | C99 | implemented | errno from <errno.h> is read and written through extern, and set by strtol on overflow, matching C in a differential test. Other error codes and errno in threads are not separately tested. |
 | `lib.fenv` | C99 | implemented | fegetround and FE_TONEAREST from <fenv.h>, called and read through extern, match C in a differential test. Changing rounding modes and exception flags are not covered. |
@@ -129,7 +129,7 @@ where calling C might already cover them.
 | `lib.limits` | C99 | implemented | Integer limits from <limits.h>, used as values through extern, match C in a differential test. |
 | `lib.locale` | C99 | implemented | setlocale from <locale.h> with LC_ALL, called through extern, returns non-null as in C in a differential test. Locale-dependent formatting is not covered. |
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
-| `lib.setjmp` | C99 | planned |  |
+| `lib.setjmp` | C99 | planned | setjmp takes a jmp_buf, an array type that Paintbrush cannot yet declare in the form setjmp needs. It stays planned. |
 | `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
 | `lib.stdalign` | C11 | implemented | alignas and alignof from <stdalign.h>, as macros, match C in a differential test. The macros are checked against their keyword forms in Paintbrush, which has no header. |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
@@ -144,8 +144,8 @@ where calling C might already cover them.
 | `lib.tgmath` | C99 | implemented | sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered. |
 | `lib.threads` | C11 | planned |  |
 | `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
-| `lib.uchar` | C11 | planned |  |
-| `lib.wchar` | C99 | planned |  |
+| `lib.uchar` | C11 | planned | <uchar.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
+| `lib.wchar` | C99 | planned | Needs wide string and character literals (L"...", L'x') in the grammar, which Paintbrush does not have. It stays planned. |
 | `lib.wctype` | C99 | implemented | iswdigit from <wctype.h>, called through extern on digit and non-digit code points, matches C in a differential test. Wide character classes beyond digits and wide strings are not covered. |
 | `lib.stdbit` | C23 | planned |  |
 | `lib.stdckdint` | C23 | planned |  |
