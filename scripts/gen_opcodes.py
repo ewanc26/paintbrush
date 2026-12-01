@@ -28,6 +28,7 @@ addr deref index member arrow cast sizeof sizeofe call callp
 lit chr str num true false null
 print println readint readnum readchar ateof
 volatile restrict
+alignof alignas
 """.split()
 
 
