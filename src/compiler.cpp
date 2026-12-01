@@ -7,6 +7,7 @@
 #include <map>
 #include <regex>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 
 #include "canvas.h"
@@ -20,7 +21,8 @@ constexpr int kMaxDepth = 512;
 
 class Compiler {
 public:
-    Compiler(const Image& image, const std::string& path) : canvas_(image, path) {}
+    Compiler(const Image& image, const std::string& path, const SourceMap* map)
+        : canvas_(image, path), path_(path), map_(map) {}
 
     Program run() {
         bool has_main = false;
@@ -31,24 +33,33 @@ public:
                     take();
                     if (has_main) fail_at(start, "a program has only one main");
                     has_main = true;
-                    functions_ += "int main(void) {\n" + body(1) + "    return 0;\n}\n";
+                    functions_ += line_directive(start) + "int main(void) {\n" + body(1) +
+                                  "    return 0;\n}\n";
                     break;
                 case Op::Func_: function(); break;
                 case Op::Extern_: external(); break;
                 case Op::Struct_:
                 case Op::Union_:
                 case Op::Enum_:
-                case Op::Typedef_: types_ += type_declaration(0); break;
+                case Op::Typedef_: {
+                    const std::string at = line_directive(start);
+                    types_ += at + type_declaration(0);
+                    break;
+                }
                 case Op::Var_:
                 case Op::Let_:
-                case Op::Static_: globals_ += declaration() + ";\n"; break;
+                case Op::Static_: {
+                    const std::string at = line_directive(start);
+                    globals_ += at + declaration() + ";\n";
+                    break;
+                }
                 default: take(); fail_at(start, "expected a declaration, function or main");
             }
         }
         if (!has_main) fail_at(at_, "program has no main");
         for (const auto& [pixel, where] : uses_)
             if (!declared_.count(pixel))
-                fail_at(where, "pattern " + name_of(pixel) +
+                fail_at(where, "name " + spelling(pixel) +
                                    " is not an instruction and is never declared as a name");
         Program program;
         program.c_source = std::string(kRuntime) + includes_ + types_ + prototypes_ + globals_ +
@@ -58,7 +69,26 @@ public:
     }
 
 private:
-    [[noreturn]] void fail_at(size_t index, const std::string& why) const { canvas_.fail(index, why); }
+    [[noreturn]] void fail_at(size_t index, const std::string& why) const {
+        if (map_ && index < map_->lines.size())
+            throw std::runtime_error(path_ + ":" + std::to_string(map_->lines[index]) + ": " + why);
+        canvas_.fail(index, why);
+    }
+
+    std::string spelling(uint32_t pattern) const {
+        if (map_) {
+            const auto found = map_->names.find(pattern);
+            if (found != map_->names.end()) return found->second;
+        }
+        return "#" + name_of(pattern).substr(2);
+    }
+
+    // Points the C compiler's messages at a source line, or else at a cell,
+    // counting from one.
+    std::string line_directive(size_t index) const {
+        const size_t line = map_ && index < map_->lines.size() ? size_t(map_->lines[index]) : index + 1;
+        return "#line " + std::to_string(line) + " " + c_string(path_) + "\n";
+    }
 
     // The next significant token, with nops skipped.
     uint32_t look() {
@@ -247,6 +277,7 @@ private:
         while (!accept(Op::End_)) {
             const size_t where = (look(), at_);
             if (!accept(Op::Field_)) fail_at(where, "expected field or end");
+            out += line_directive(where);
             std::string type = typed("\x01");
             type.replace(type.find('\x01'), 1, declare());
             out += pad + "    " + type + ";\n";
@@ -255,6 +286,7 @@ private:
     }
 
     void function() {
+        const std::string at = line_directive((look(), at_));
         take();
         std::string signature = typed("\x01");
         const std::string id = declare();
@@ -266,9 +298,9 @@ private:
         }
         signature.replace(signature.find('\x01'), 1,
                           id + "(" + (params.empty() ? "void" : params) + ")");
-        prototypes_ += signature + ";\n";
+        prototypes_ += at + signature + ";\n";
         const std::string text = body(1);
-        functions_ += signature + " {\n" + text + "}\n";
+        functions_ += at + signature + " {\n" + text + "}\n";
     }
 
     // extern "header" rettype name "symbol" type* end
@@ -311,6 +343,11 @@ private:
 
     std::string statement(int indent) {
         const Depth guard(*this);
+        const std::string at = line_directive((look(), at_));
+        return at + bare_statement(indent);
+    }
+
+    std::string bare_statement(int indent) {
         const std::string pad(size_t(indent) * 4, ' ');
         const auto line = [&](const std::string& text) { return pad + text + "\n"; };
         switch (peek()) {
@@ -525,6 +562,8 @@ private:
     }
 
     const Canvas canvas_;
+    const std::string path_;
+    const SourceMap* map_;
     size_t at_ = 0;
     int depth_ = 0;
     std::string includes_, types_, prototypes_, globals_, functions_;
@@ -535,6 +574,43 @@ private:
 
 }  // namespace
 
-Program compile(const Image& image, const std::string& path) { return Compiler(image, path).run(); }
+Program compile(const Image& image, const std::string& path, const SourceMap* map) {
+    return Compiler(image, path, map).run();
+}
+
+std::string translate_diagnostics(const std::string& output, const std::string& path, size_t cells_wide,
+                                  const SourceMap* map) {
+    static const std::regex location("^([0-9]+):(?:[0-9]+:)? (?:fatal )?error: (.*)$");
+    static const std::regex name("\\bc_([0-9A-F]{6})\\b");
+    std::istringstream lines(output);
+    std::string line, result;
+    std::set<std::string> reported;  // a macro can repeat one mistake
+    while (std::getline(lines, line)) {
+        std::smatch found;
+        if (line.compare(0, path.size() + 1, path + ":") != 0) continue;
+        const std::string rest = line.substr(path.size() + 1);
+        if (!std::regex_match(rest, found, location)) continue;
+        std::string message = found[2], translated;
+        // The C compiler's option names mean nothing here.
+        if (const size_t option = message.rfind(" [-W"); option != std::string::npos) message.erase(option);
+        auto from = message.cbegin();
+        for (std::sregex_iterator it(message.begin(), message.end(), name), end; it != end; ++it) {
+            const uint32_t pattern = uint32_t(std::stoul((*it)[1], nullptr, 16));
+            std::string spelt = "#" + (*it)[1].str();
+            if (map && map->names.count(pattern)) spelt = map->names.at(pattern);
+            translated.append(from, message.cbegin() + it->position()).append(spelt);
+            from = message.cbegin() + it->position() + it->length();
+        }
+        translated.append(from, message.cend());
+        const size_t number = std::stoul(found[1]);
+        const std::string where =
+            map ? ":" + std::to_string(number)
+                : ": cell (" + std::to_string((number - 1) % cells_wide) + "," +
+                      std::to_string((number - 1) / cells_wide) + ")";
+        const std::string report = path + where + ": " + translated + "\n";
+        if (reported.insert(report).second) result += report;
+    }
+    return result;
+}
 
 }  // namespace pb

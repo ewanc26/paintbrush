@@ -22,12 +22,20 @@ public:
     Assembler(const std::string& source, const std::string& path) : s_(source), path_(path) {}
 
     // The pattern of every cell of the program, without the closing eof.
+    const SourceMap& map() const { return map_; }
+
     std::vector<uint32_t> run() {
         // Explicit patterns are reserved first so $names never collide with them.
         for (size_t i = 0; i + 6 < s_.size(); ++i)
             if (s_[i] == '#' && is_hex6(s_.substr(i + 1, 6)))
                 used_.insert(uint32_t(std::stoul(s_.substr(i + 1, 6), nullptr, 16)));
-        while (skip(), pos_ < s_.size()) token();
+        while (skip(), pos_ < s_.size()) {
+            const int line = line_;
+            token();
+            map_.lines.resize(out_.size(), line);
+        }
+        map_.lines.push_back(line_);  // the closing eof
+        for (const auto& [name, pattern] : names_) map_.names[pattern] = name;
         return std::move(out_);
     }
 
@@ -203,6 +211,7 @@ private:
     size_t pos_ = 0;
     int line_ = 1;
     std::vector<uint32_t> out_;
+    SourceMap map_;
     std::map<std::string, uint32_t> names_;
     std::set<uint32_t> used_;
 };
@@ -230,8 +239,11 @@ std::string escape(const std::string& data, char quote) {
 
 }  // namespace
 
-Image assemble(const std::string& source, const std::string& path, const PaintOptions& options) {
-    std::vector<uint32_t> program = Assembler(source, path).run();
+Image assemble(const std::string& source, const std::string& path, const PaintOptions& options,
+               SourceMap* map) {
+    Assembler assembler(source, path);
+    std::vector<uint32_t> program = assembler.run();
+    if (map) *map = assembler.map();
     program.push_back(find_op(uint32_t(Op::Eof_))->pattern);
     uint32_t cells = options.cells;
     if (options.picture) cells = std::max(cells, options.picture->side / kCell);

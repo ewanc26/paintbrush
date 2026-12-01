@@ -183,10 +183,14 @@ Paintbrush has C11's semantics, including its undefined behaviour: array
 accesses, pointers, signed overflow and division by zero are not checked.
 `opset`, evaluation order and conversions behave as the generated C does.
 
-The compiler reports malformed canvases and syntax with cell and pixel positions. It
-checks that every name is declared somewhere, but leaves types and scoping to
-the C compiler, whose messages refer to a name `#A1B2C3` as `c_A1B2C3`.
+The compiler reports malformed canvases and syntax with cell and pixel positions.
+It checks that every name is declared somewhere and leaves types and scoping to
+the C compiler, whose errors are translated back to cells and `#XXXXXX` names.
+Implicit declarations and mismatched pointer or integer conversions are errors.
 Nesting is limited to 512 levels.
+
+`paintbrush program.pbt --run` runs text source directly, and its messages cite
+source lines and `$names`.
 
 **Running a Paintbrush program runs native code.** It can call the C library and
 compile `.c` files beside it, so only run canvases you trust.
