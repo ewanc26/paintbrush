@@ -166,7 +166,7 @@ def main():
         paint(3, ["main", table["end"] ^ 1])
         rejects("damaged pattern", b"close to 'end'")
         paint(3, ["main", "println", 0x000007, "end", "eof"])
-        rejects("undeclared name", b"cell (2,0) at pixel (10,0): pattern c_000007")
+        rejects("undeclared name", b"cell (2,0) at pixel (10,0): name #000007")
         paint(2, ["main", "end"])
         rejects("missing eof", b"without eof")
         paint(2, ["main", "print", "str", 0xFFFFFF])
@@ -240,6 +240,25 @@ def main():
         check("layouts differ", len(paintings) == len(layouts) == 18)
         check("bad layout", b"unknown layout" in run("asm", source, "-o", other, "--layout", "x").stderr)
         check("bad option", run("asm", source, "-o", other, "--cells", "x").returncode == 1)
+
+        # C's complaints come back in Paintbrush terms, from either kind of source.
+        wrong = 'main\n  let int $n 1\n  println deref $n\nend\n'
+        text.write_text(wrong)
+        result = run(text, "--run")
+        check("text type error", f"{text}:3: ".encode() in result.stderr and b"c_" not in result.stderr, result.stderr)
+        run("asm", text, "-o", image)
+        result = run(image, "--run")
+        check("canvas type error", b": cell (" in result.stderr and b"c_" not in result.stderr, result.stderr)
+        for source, expected in [
+            ("main println $ghost end", b":1: name $ghost"),
+            ("func int $f return 1 end\nmain let ptr int $p $f end", b":2: "),
+            ("main\n call $nothing end end\nfunc void $other end", b":2: "),
+        ]:
+            text.write_text(source)
+            result = run(text, "--run")
+            check(f"diagnostic {source!r}", result.returncode == 1 and expected in result.stderr, result.stderr)
+        text.write_text('main println "direct" end')
+        check("run text directly", run(text, "--run").stdout == b"direct\n")
 
         small = ROOT / "examples" / "hello.png"
         zoomed = tmp / "zoom.png"

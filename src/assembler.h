@@ -2,6 +2,7 @@
 #include <string>
 
 #include "image.h"
+#include "source_map.h"
 
 namespace pb {
 
@@ -13,7 +14,8 @@ struct PaintOptions {
 };
 
 // Paintbrush text (.pbt) to canvas, and back.
-Image assemble(const std::string& source, const std::string& path, const PaintOptions& options = {});
+Image assemble(const std::string& source, const std::string& path, const PaintOptions& options = {},
+               SourceMap* map = nullptr);
 std::string disassemble(const Image& image, const std::string& path);
 
 }  // namespace pb

@@ -29,6 +29,7 @@ constexpr const char* kUsage =
     "usage:\n"
     "  paintbrush PROGRAM.png -o OUT.c          generate C\n"
     "  paintbrush PROGRAM.png --run [--cc CC]   compile and run\n"
+    "                                           PROGRAM may also be .pbt text\n"
     "  paintbrush asm SOURCE.pbt -o OUT.png     paint a program\n"
     "      [--onto PICTURE.png] [--cells N] [--seed N]\n"
     "      [--layout NAME]                      see: paintbrush layouts\n"
@@ -55,17 +56,33 @@ uint64_t number(const std::string& option, const std::string& text) {
     return std::stoull(text);
 }
 
-// Runs argv directly (no shell) and returns its exit status.
-int spawn(const std::vector<std::string>& args) {
+// Runs argv directly (no shell) and returns its exit status, collecting stderr
+// if asked to.
+int spawn(const std::vector<std::string>& args, std::string* errors = nullptr) {
     std::vector<char*> argv;
     for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
     argv.push_back(nullptr);
+    int pipes[2] = {-1, -1};
+    if (errors && pipe(pipes) != 0) throw std::runtime_error("cannot create a pipe");
     const pid_t pid = fork();
     if (pid < 0) throw std::runtime_error("cannot start " + args[0]);
     if (pid == 0) {
+        if (errors) {
+            dup2(pipes[1], STDERR_FILENO);
+            close(pipes[0]);
+            close(pipes[1]);
+        }
         execvp(argv[0], argv.data());
         std::cerr << "paintbrush: cannot execute " << args[0] << ": " << std::strerror(errno) << "\n";
         _exit(127);
+    }
+    if (errors) {
+        close(pipes[1]);
+        char buffer[4096];
+        ssize_t got;
+        while ((got = read(pipes[0], buffer, sizeof buffer)) > 0 || (got < 0 && errno == EINTR))
+            if (got > 0) errors->append(buffer, size_t(got));
+        close(pipes[0]);
     }
     int status = 0;
     while (waitpid(pid, &status, 0) < 0)
@@ -87,17 +104,28 @@ struct TempDir {
     fs::path path;
 };
 
-int run_program(const pb::Program& program, const std::string& source, const std::string& cc) {
+int run_program(const pb::Program& program, const std::string& source, const std::string& cc,
+                size_t cells_wide, const pb::SourceMap* map) {
     const TempDir temp;
     const std::string c_file = (temp.path / "program.c").string();
     const std::string binary = (temp.path / "program").string();
     write_text(c_file, program.c_source);
-    std::vector<std::string> build{cc, "-std=c11", "-O1", "-ffp-contract=off", "-w", c_file};
+    // Mistakes C would merely warn about are errors here.
+    std::vector<std::string> build{cc, "-std=c11", "-O1", "-ffp-contract=off",
+                                   "-Werror=implicit-function-declaration",
+                                   "-Werror=incompatible-pointer-types", "-Werror=int-conversion",
+                                   c_file};
     const fs::path parent = fs::path(source).parent_path();
     for (const auto& link : program.link_sources)
         build.push_back(((parent.empty() ? fs::path(".") : parent) / link).string());
     build.insert(build.end(), {"-lm", "-o", binary});
-    if (spawn(build) != 0) throw std::runtime_error(source + ": the C compiler rejected the program");
+    std::string errors;
+    if (spawn(build, &errors) != 0) {
+        const std::string translated = pb::translate_diagnostics(errors, source, cells_wide, map);
+        // Linker failures and the like have no location to translate.
+        std::cerr << (translated.empty() ? errors : translated);
+        throw std::runtime_error(source + ": the program does not compile");
+    }
     return spawn({binary});
 }
 
@@ -170,9 +198,17 @@ int main(int argc, char** argv) {
         } else if (command == "patterns" && positional.size() == 1) {
             for (const auto& info : pb::kOps) std::printf("%s %06X\n", info.mnemonic, info.pattern);
         } else if (positional.size() == 1 && (run || !output.empty())) {
-            const pb::Program program = pb::compile(pb::read_png(command), command);
+            // Text source is painted in memory, keeping its lines and names.
+            const bool text = fs::path(command).extension() == ".pbt";
+            pb::SourceMap map;
+            pb::PaintOptions smallest;
+            smallest.cells = 1;
+            const pb::Image image = text ? pb::assemble(read_text(command), command, smallest, &map)
+                                         : pb::read_png(command);
+            const pb::SourceMap* source_map = text ? &map : nullptr;
+            const pb::Program program = pb::compile(image, command, source_map);
             if (!output.empty()) write_text(output, program.c_source);
-            if (run) return run_program(program, command, cc);
+            if (run) return run_program(program, command, cc, image.side / pb::kCell, source_map);
         } else {
             std::cerr << kUsage;
             return 2;

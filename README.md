@@ -76,6 +76,7 @@ The binary is `build/paintbrush`.
 paintbrush examples/hello.png --run                 # compile and run
 paintbrush examples/hello.png --run --cc clang      # or set PAINTBRUSH_CC
 paintbrush examples/hello.png -o hello.c            # emit C
+paintbrush examples/hello.pbt --run                 # run text, with line numbers
 paintbrush asm examples/hello.pbt -o hello.png      # paint a program
 paintbrush asm hello.pbt -o hello.png --seed 7      # dream it differently
 paintbrush asm hello.pbt -o hello.png --layout overworld
