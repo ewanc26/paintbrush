@@ -38,6 +38,7 @@ vararg valist vastart vaarg vaend
 import
 typeof
 auto
+nullptr
 """.split()
 
 

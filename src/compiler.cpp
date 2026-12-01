@@ -641,6 +641,7 @@ private:
             case Op::True_: return "((_Bool)1)";
             case Op::False_: return "((_Bool)0)";
             case Op::Null_: return "((void *)0)";
+            case Op::Nullptr_: return "nullptr";
             case Op::Comma_: {
                 const std::string left = expression();
                 return "(" + left + ", " + expression() + ")";
