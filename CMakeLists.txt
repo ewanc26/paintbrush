@@ -25,3 +25,5 @@ find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_test(NAME differential
   COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/scripts/run_differential_tests.py
           --binary $<TARGET_FILE:paintbrush>)
+add_test(NAME tooling
+  COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tests/smoke.py $<TARGET_FILE:paintbrush>)
