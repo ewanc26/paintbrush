@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**45 of 120 implemented**, 0 partial, 75 planned.
+**47 of 120 implemented**, 0 partial, 73 planned.
 
 ## Language
 
@@ -73,7 +73,7 @@ where calling C might already cover them.
 | `control.return` | C99 | implemented | Returns with and without a value. |
 | `func.typed-signatures` | C99 | implemented | Typed parameters and returns. |
 | `func.prototypes` | C99 | planned |  |
-| `func.variadic` | C99 | planned |  |
+| `func.variadic` | C99 | implemented | Variadic functions with a named parameter, va_start, va_arg and va_end, and calls to variadic C library functions through extern, match C in differential tests. Passing va_list between functions and va_copy remain pending. |
 | `func.recursion` | C99 | implemented | Direct and mutual recursion. |
 | `func.inline` | C99 | implemented | inline functions lower to static inline, checked against C in differential tests. Inline across translation units is not provided because each program is one translation unit. |
 | `func.noreturn` | C11 | implemented | noreturn functions lower to C11 _Noreturn, checked against C in a differential test. C23 [[noreturn]] attribute spelling is not provided. |
@@ -132,7 +132,7 @@ where calling C might already cover them.
 | `lib.setjmp` | C99 | planned |  |
 | `lib.signal` | C99 | planned |  |
 | `lib.stdalign` | C11 | planned |  |
-| `lib.stdarg` | C99 | planned |  |
+| `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
 | `lib.stdatomic` | C11 | planned |  |
 | `lib.stdbool` | C99 | planned |  |
 | `lib.stddef` | C99 | planned |  |

@@ -264,6 +264,9 @@ def main():
         text.write_text('static_assert eq 1 2 "one is not two"\nmain end')
         result = run(text, "--run")
         check("failed static_assert", result.returncode == 1 and b":1: " in result.stderr and b"one is not two" in result.stderr, result.stderr)
+        text.write_text("func int $f param int $x\n  var valist $ap\n  vastart $ap\n  return $x\nend\nmain end")
+        result = run(text, "--run")
+        check("vastart outside variadic", result.returncode == 1 and b"only valid in a variadic" in result.stderr, result.stderr)
         text.write_text('main println "direct" end')
         check("run text directly", run(text, "--run").stdout == b"direct\n")
 

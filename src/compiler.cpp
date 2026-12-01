@@ -223,6 +223,7 @@ private:
             case Op::Uniont_: return base("union " + use());
             case Op::Enumt_: return base("enum " + use());
             case Op::Named_: return base(use());
+            case Op::Valist_: return base("va_list");
             case Op::Const_: return typed(inner, q + "const ");
             case Op::Volatile_: return typed(inner, q + "volatile ");
             case Op::Restrict_: return typed(inner, q + "restrict ");
@@ -332,16 +333,27 @@ private:
         std::string signature = typed("\x01");
         const std::string id = declare();
         std::string params;
+        std::string last;
+        bool variadic = false;
         while (accept(Op::Param_)) {
             std::string type = typed("\x01");
-            type.replace(type.find('\x01'), 1, declare());
+            last = declare();
+            type.replace(type.find('\x01'), 1, last);
             params += (params.empty() ? "" : ", ") + type;
+        }
+        // vararg ends the named parameters: the function then takes "...".
+        if (accept(Op::Vararg_)) {
+            if (params.empty()) fail_at(at_ - 1, "a variadic function needs a named parameter before vararg");
+            variadic = true;
+            params += ", ...";
         }
         signature.replace(signature.find('\x01'), 1,
                           id + "(" + (params.empty() ? "void" : params) + ")");
         signature = specifiers + signature;
         prototypes_ += at + signature + ";\n";
+        variadic_last_ = variadic ? last : "";
         const std::string text = body(1);
+        variadic_last_.clear();
         functions_ += at + signature + " {\n" + text + "}\n";
     }
 
@@ -359,7 +371,13 @@ private:
         static const std::regex identifier("[A-Za-z_][A-Za-z0-9_]*");
         if (!std::regex_match(symbol, identifier)) fail_at(where, "C symbol must be an identifier");
         std::string params;
-        while (!accept(Op::End_)) params += (params.empty() ? "" : ", ") + typed("");
+        while (!accept(Op::End_)) {
+            if (accept(Op::Vararg_)) {
+                params += (params.empty() ? "" : ", ") + std::string("...");
+                continue;
+            }
+            params += (params.empty() ? "" : ", ") + typed("");
+        }
         if (header.back() == 'c') {
             result.replace(result.find('\x01'), 1,
                            symbol + "(" + (params.empty() ? "void" : params) + ")");
@@ -398,6 +416,12 @@ private:
             case Op::Alignas_:
             case Op::Static_: return line(declaration() + ";");
             case Op::Static_assert_: take(); return line(static_assertion());
+            case Op::Vastart_: {
+                take();
+                if (variadic_last_.empty()) fail_at((look(), at_), "vastart is only valid in a variadic function");
+                return line("va_start(" + use() + ", " + variadic_last_ + ");");
+            }
+            case Op::Vaend_: take(); return line("va_end(" + use() + ");");
             case Op::Struct_:
             case Op::Union_:
             case Op::Enum_:
@@ -535,6 +559,10 @@ private:
             }
             case Op::Sizeof_: return "(sizeof(" + typed("") + "))";
             case Op::Alignof_: return "(_Alignof(" + typed("") + "))";
+            case Op::Vaarg_: {
+                const std::string list = use();
+                return "va_arg(" + list + ", " + typed("") + ")";
+            }
             case Op::Generic_: {
                 // generic CONTROL (TYPE RESULT)* [default RESULT] end
                 const std::string control = expression();
@@ -636,6 +664,7 @@ private:
     std::string includes_, types_, prototypes_, globals_, functions_;
     std::vector<std::string> links_;
     std::set<uint32_t> declared_;
+    std::string variadic_last_;  // the last named parameter of the variadic function being built
     std::map<uint32_t, size_t> uses_;
 };
 
