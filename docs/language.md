@@ -85,7 +85,8 @@ Everything is prefix notation: an instruction comes before its operands, and
 
 ```text
 main stmt* end                                   exactly one
-func TYPE NAME (param TYPE NAME)* stmt* end
+[inline] [noreturn] func TYPE NAME (param TYPE NAME)* stmt* end
+                                                 inline: static inline; noreturn: _Noreturn
 extern "header" TYPE NAME "symbol" TYPE* end
 struct NAME (field TYPE NAME)* end
 union  NAME (field TYPE NAME)* end

@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**40 of 120 implemented**, 0 partial, 80 planned.
+**42 of 120 implemented**, 0 partial, 78 planned.
 
 ## Language
 
@@ -75,8 +75,8 @@ where calling C might already cover them.
 | `func.prototypes` | C99 | planned |  |
 | `func.variadic` | C99 | planned |  |
 | `func.recursion` | C99 | implemented | Direct and mutual recursion. |
-| `func.inline` | C99 | planned |  |
-| `func.noreturn` | C11 | planned |  |
+| `func.inline` | C99 | implemented | inline functions lower to static inline, checked against C in differential tests. Inline across translation units is not provided because each program is one translation unit. |
+| `func.noreturn` | C11 | implemented | noreturn functions lower to C11 _Noreturn, checked against C in a differential test. C23 [[noreturn]] attribute spelling is not provided. |
 | `expr.integer-operators` | C99 | implemented | Arithmetic, bitwise, shift and comparison operators. |
 | `io.console-output` | C99 | implemented | Printing scalars and strings. |
 | `types.fixed-arrays` | C99 | implemented | Element reads, writes and traversal. |

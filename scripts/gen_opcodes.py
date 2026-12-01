@@ -30,6 +30,7 @@ print println readint readnum readchar ateof
 volatile restrict
 alignof alignas
 static_assert
+inline noreturn
 """.split()
 
 

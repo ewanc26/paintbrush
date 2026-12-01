@@ -37,6 +37,19 @@ public:
                                   "    return 0;\n}\n";
                     break;
                 case Op::Func_: function(); break;
+                case Op::Inline_:
+                case Op::Noreturn_: {
+                    // Function specifiers come before func, in any order.
+                    bool inlined = false, never_returns = false;
+                    while (true) {
+                        if (accept(Op::Inline_)) inlined = true;
+                        else if (accept(Op::Noreturn_)) never_returns = true;
+                        else break;
+                    }
+                    if (peek() != Op::Func_) fail_at(start, "inline and noreturn apply to func only");
+                    function(inlined, never_returns);
+                    break;
+                }
                 case Op::Extern_: external(); break;
                 case Op::Struct_:
                 case Op::Union_:
@@ -308,9 +321,12 @@ private:
         return out + pad + "};\n";
     }
 
-    void function() {
+    // inline gives static inline linkage, so no external definition is needed;
+    // noreturn is C11 _Noreturn.
+    void function(bool inlined = false, bool never_returns = false) {
         const std::string at = line_directive((look(), at_));
         take();
+        const std::string specifiers = (inlined ? "static inline " : "") + std::string(never_returns ? "_Noreturn " : "");
         std::string signature = typed("\x01");
         const std::string id = declare();
         std::string params;
@@ -321,6 +337,7 @@ private:
         }
         signature.replace(signature.find('\x01'), 1,
                           id + "(" + (params.empty() ? "void" : params) + ")");
+        signature = specifiers + signature;
         prototypes_ += at + signature + ";\n";
         const std::string text = body(1);
         functions_ += at + signature + " {\n" + text + "}\n";
