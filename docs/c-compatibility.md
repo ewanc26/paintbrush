@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**38 of 120 implemented**, 0 partial, 82 planned.
+**39 of 120 implemented**, 0 partial, 81 planned.
 
 ## Language
 
@@ -21,7 +21,7 @@ where calling C might already cover them.
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
 | `types.nullptr` | C23 | planned |  |
 | `types.object-representation` | C99 | planned |  |
-| `types.sizeof-alignof` | C99 | planned |  |
+| `types.sizeof-alignof` | C99 | implemented | Alignment of a type matches C _Alignof, and objects can be given a stronger alignment with alignas, checked against C _Alignas in differential tests. Alignment of expressions, struct fields and _Alignas on types remain pending. |
 | `types.qualifiers` | C11 | implemented | volatile objects and restrict-qualified pointers match C in differential tests. Qualified array-typedef compatibility rules and _Atomic remain pending. |
 | `types.pointers` | C99 | implemented | Address-of, indirection, arithmetic, pointers to pointers, const qualification and null. |
 | `types.function-types` | C99 | planned |  |

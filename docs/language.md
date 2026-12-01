@@ -91,8 +91,8 @@ struct NAME (field TYPE NAME)* end
 union  NAME (field TYPE NAME)* end
 enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME
-[static] var TYPE NAME                           zero initialised
-[static] let TYPE NAME INIT
+[alignas N] [static] var TYPE NAME              zero initialised
+[alignas N] [static] let TYPE NAME INIT
 ```
 
 Functions may call each other in any order. Types must be declared before use.
@@ -160,6 +160,7 @@ text and other pointers as addresses.
 | `member FIELD a`, `arrow FIELD p` | `a.f`, `p->f` |
 | `cast TYPE a` | `(T)a` |
 | `sizeof TYPE`, `sizeofe a` | `sizeof` |
+| `alignof TYPE` | `_Alignof(T)` |
 | `call NAME a* end` | call by name |
 | `callp EXPR a* end` | call through a function pointer |
 | `true false null` | |

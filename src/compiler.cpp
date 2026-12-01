@@ -48,7 +48,8 @@ public:
                 }
                 case Op::Var_:
                 case Op::Let_:
-                case Op::Static_: {
+                case Op::Static_:
+                case Op::Alignas_: {
                     const std::string at = line_directive(start);
                     globals_ += at + declaration() + ";\n";
                     break;
@@ -229,8 +230,10 @@ private:
 
     // ---- declarations ----------------------------------------------------
 
+    // [alignas N] [static] (var | let) TYPE NAME [INIT]
     std::string declaration() {
-        const std::string prefix = accept(Op::Static_) ? "static " : "";
+        const std::string aligned = accept(Op::Alignas_) ? "_Alignas(" + expression() + ") " : "";
+        const std::string prefix = aligned + (accept(Op::Static_) ? "static " : "");
         const size_t where = (look(), at_);
         const Op op = take();
         if (op != Op::Var_ && op != Op::Let_) fail_at(where, "static must precede var or let");
@@ -359,6 +362,7 @@ private:
         switch (peek()) {
             case Op::Var_:
             case Op::Let_:
+            case Op::Alignas_:
             case Op::Static_: return line(declaration() + ";");
             case Op::Struct_:
             case Op::Union_:
@@ -496,6 +500,7 @@ private:
                 return "((" + type + ")" + expression() + ")";
             }
             case Op::Sizeof_: return "(sizeof(" + typed("") + "))";
+            case Op::Alignof_: return "(_Alignof(" + typed("") + "))";
             case Op::Sizeofe_: return "(sizeof " + expression() + ")";
             case Op::Call_:
             case Op::Callp_: {
