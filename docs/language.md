@@ -104,6 +104,20 @@ static_assert EXPR "message"                  checked at build time
 
 Functions may call each other in any order. Types must be declared before use.
 
+```text
+import "PATH"                    the declarations of another canvas, in this program
+```
+
+`import` adds another canvas's types, globals, functions and prototypes to this
+one, so the two compile as one C translation unit. Paths are relative to the
+importing file. A canvas is imported once however often it is named, a cycle is
+an error, and an imported canvas may not have a `main`.
+
+Names are patterns, so a name means the same identifier in every canvas that
+uses its pattern. A library and its users must therefore agree on the patterns
+of the names they share. FFI `.c` sources declared in a module are resolved from
+the module's own directory.
+
 ### Types
 
 ```text

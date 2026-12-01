@@ -21,10 +21,11 @@ constexpr int kMaxDepth = 512;
 
 class Compiler {
 public:
-    Compiler(const Image& image, const std::string& path, const SourceMap* map)
-        : canvas_(image, path), path_(path), map_(map) {}
+    Compiler(const Image& image, const std::string& path, const SourceMap* map, const Loader& loader,
+             bool module)
+        : canvas_(image, path), path_(path), map_(map), loader_(loader), module_(module) {}
 
-    Program run() {
+    Fragments run() {
         bool has_main = false;
         while (peek() != Op::Eof_) {
             const size_t start = at_;
@@ -33,10 +34,25 @@ public:
                     take();
                     if (has_main) fail_at(start, "a program has only one main");
                     has_main = true;
+                    start_of_main_ = start;
                     functions_ += line_directive(start) + "int main(void) {\n" + body(1) +
                                   "    return 0;\n}\n";
                     break;
                 case Op::Func_: function(); break;
+                case Op::Import_: {
+                    take();
+                    const std::string target = string_literal("the import path");
+                    if (!loader_) fail_at(start, "import needs a loader");
+                    Fragments module = loader_(path_, target);
+                    includes_ += module.includes;
+                    types_ += module.types;
+                    prototypes_ += module.prototypes;
+                    globals_ += module.globals;
+                    functions_ += module.functions;
+                    declared_.insert(module.declared.begin(), module.declared.end());
+                    links_.insert(links_.end(), module.links.begin(), module.links.end());
+                    break;
+                }
                 case Op::Inline_:
                 case Op::Noreturn_: {
                     // Function specifiers come before func, in any order.
@@ -76,16 +92,13 @@ public:
                 default: take(); fail_at(start, "expected a declaration, function or main");
             }
         }
-        if (!has_main) fail_at(at_, "program has no main");
+        if (module_ && has_main) fail_at(start_of_main_, "an imported canvas may not have a main");
+        if (!module_ && !has_main) fail_at(at_, "program has no main");
         for (const auto& [pixel, where] : uses_)
             if (!declared_.count(pixel))
                 fail_at(where, "name " + spelling(pixel) +
                                    " is not an instruction and is never declared as a name");
-        Program program;
-        program.c_source = std::string(kRuntime) + includes_ + types_ + prototypes_ + globals_ +
-                           functions_;
-        program.link_sources = links_;
-        return program;
+        return Fragments{includes_, types_, prototypes_, globals_, functions_, links_, declared_, has_main};
     }
 
 private:
@@ -664,14 +677,27 @@ private:
     std::string includes_, types_, prototypes_, globals_, functions_;
     std::vector<std::string> links_;
     std::set<uint32_t> declared_;
+    const Loader loader_;
+    const bool module_;
+    size_t start_of_main_ = 0;
     std::string variadic_last_;  // the last named parameter of the variadic function being built
     std::map<uint32_t, size_t> uses_;
 };
 
 }  // namespace
 
-Program compile(const Image& image, const std::string& path, const SourceMap* map) {
-    return Compiler(image, path, map).run();
+Program compile(const Image& image, const std::string& path, const SourceMap* map, const Loader& loader) {
+    const Fragments parts = Compiler(image, path, map, loader, false).run();
+    Program program;
+    program.c_source = std::string(kRuntime) + parts.includes + parts.types + parts.prototypes +
+                       parts.globals + parts.functions;
+    program.link_sources = parts.links;
+    return program;
+}
+
+Fragments compile_module(const Image& image, const std::string& path, const SourceMap* map,
+                         const Loader& loader) {
+    return Compiler(image, path, map, loader, true).run();
 }
 
 std::string translate_diagnostics(const std::string& output, const std::string& path, size_t cells_wide,
