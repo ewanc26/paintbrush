@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**80 of 120 implemented**, 0 partial, 40 planned.
+**81 of 120 implemented**, 0 partial, 39 planned.
 
 ## Language
 
@@ -146,6 +146,6 @@ where calling C might already cover them.
 | `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
 | `lib.uchar` | C11 | planned |  |
 | `lib.wchar` | C99 | planned |  |
-| `lib.wctype` | C99 | planned |  |
+| `lib.wctype` | C99 | implemented | iswdigit from <wctype.h>, called through extern on digit and non-digit code points, matches C in a differential test. Wide character classes beyond digits and wide strings are not covered. |
 | `lib.stdbit` | C23 | planned |  |
 | `lib.stdckdint` | C23 | planned |  |

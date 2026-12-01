@@ -109,7 +109,7 @@
     {"id": "lib.time", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_time.png"], "note": "time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested."},
     {"id": "lib.uchar", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.wchar", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
-    {"id": "lib.wctype", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "lib.wctype", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_wctype.png"], "note": "iswdigit from <wctype.h>, called through extern on digit and non-digit code points, matches C in a differential test. Wide character classes beyond digits and wide strings are not covered."},
     {"id": "lib.stdbit", "revision": "C23", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.stdckdint", "revision": "C23", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "expr.integer-operators", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/expr_operators.png"], "note": "Arithmetic, bitwise, shift and comparison operators."},
