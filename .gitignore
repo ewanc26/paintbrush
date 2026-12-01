@@ -1,0 +1,11 @@
+# CMake and native build outputs
+/build/
+/build-*/
+*.o
+*.out
+__pycache__/
+
+# Editor and operating-system files
+.DS_Store
+.vscode/
+.idea/
