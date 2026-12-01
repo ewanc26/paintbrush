@@ -1,0 +1,192 @@
+# The Paintbrush language
+
+## The canvas
+
+- A program is a **square** PNG: 8-bit RGB, 8-bit RGBA or indexed, not
+  interlaced, at most 4096 pixels a side. The side is a multiple of 5. Save at
+  1:1 scale; enlarged copies made with `paintbrush zoom` are for viewing only.
+- The square is a grid of **cells** of 5×5 pixels, with nothing between them.
+- Cells are read left to right, **wrapping** onto the next row, like text. One
+  cell is one token.
+- Fully transparent pixels read as white. Partial transparency is an error.
+- Export without colour-profile conversion, which can merge or split colours.
+
+## Cells and patterns
+
+A cell holds at most two colours. Its **pattern** is 24 bits: for each pixel
+after the top-left one, in reading order, whether it differs from the top-left
+pixel (the first is the lowest bit). Colours carry no meaning.
+
+| Pattern, read as syntax | Meaning |
+|---|---|
+| zero (a solid cell) | `nop`, skipped |
+| one of the [instruction patterns](../src/opcodes.def) | that instruction |
+| within 2 pixels of an instruction | an error: a damaged cell |
+| anything else | a **name** |
+
+Distance counts differing pixels, treating a pattern and its negative as equal.
+Instructions are at least 5 apart. Three colours in a cell is an error. Errors
+report the cell and its pixel position.
+
+`eof` and everything after it is free paint. The assembler fills it by wrapping
+the program round again. Programs can use any size of square that holds them.
+
+Variables, functions, parameters, fields, tags, type aliases, enum constants and
+labels are all just patterns. A name that is used but never declared is
+reported.
+
+## Literals
+
+Literals are an instruction cell followed by data cells. A data cell's 24-bit
+pattern is its value; any value is allowed.
+
+| Instruction | Data |
+|---|---|
+| `lit` | one cell: an integer from 0 to 16777215 |
+| `chr` | one cell: a byte value from 0 to 255 |
+| `str` | one cell holding the byte length, then 3 bytes per cell, first byte highest, zero padded |
+| `num` | as `str`; the bytes spell a C numeric literal such as `0x1F`, `2.5f` or `10ULL` |
+
+## Painting
+
+Each cell's two colours are the average of the source picture under its two sets
+of pixels, pushed apart where the picture is flat. The source is a generated
+scene, seeded from the program (`--seed` varies it), or the `--onto` picture.
+`--layout` fixes the scene's arrangement (`paintbrush layouts` lists them). A
+layout draws components from its own theme only.
+
+| Theme | Layouts |
+|---|---|
+| Surreal | `plain`, `lake`, `isles`, `triptych` |
+| Pagan and Celtic | `henge`, `wheel`, `passage`, `grove` |
+| Countryside | `mountains`, `desert`, `ocean`, `forest`, `cosmos`, `city` |
+| Blocky | `overworld`, `mineshaft`, `netherworld`, `voidlands` |
+
+Repainting never changes what a program does.
+
+## Authoring text (`.pbt`)
+
+`paintbrush asm` paints a canvas from text; `paintbrush dis` reads it back. One
+word is one cell (literals expand to several). `;` starts a comment.
+
+- instructions are written by mnemonic;
+- `$anything` is a name, given a stable pattern; `#XXXXXX` chooses one exactly;
+- `42`, `0x2A`, `1e3`, `"text\n"` and `'c'` are literals, with C escapes.
+
+`dis` shows names as `#XXXXXX`: the picture holds no spellings.
+
+## Grammar
+
+Everything is prefix notation: an instruction comes before its operands, and
+`end` closes any list whose length is not fixed. Below, `*` means "repeated" and
+`[x]` means optional.
+
+### Top level
+
+```text
+main stmt* end                                   exactly one
+func TYPE NAME (param TYPE NAME)* stmt* end
+extern "header" TYPE NAME "symbol" TYPE* end
+struct NAME (field TYPE NAME)* end
+union  NAME (field TYPE NAME)* end
+enum   NAME (NAME [set EXPR])* end
+typedef TYPE NAME
+[static] var TYPE NAME                           zero initialised
+[static] let TYPE NAME INIT
+```
+
+Functions may call each other in any order. Types must be declared before use.
+
+### Types
+
+```text
+void bool char schar uchar short ushort int uint long ulong llong ullong
+float double ldouble
+ptr TYPE
+array (EXPR | none) TYPE            nest for more dimensions
+const TYPE                          "const ptr T" is a constant pointer,
+                                    "ptr const T" points at a constant
+structt NAME   uniont NAME   enumt NAME   named NAME
+fnptr RETURNTYPE PARAMTYPE* end
+```
+
+### Initialisers
+
+```text
+EXPR
+list ( INIT | dot FIELD INIT | at EXPR INIT )* end
+```
+
+### Statements
+
+Declarations, type declarations and any expression are statements, as are:
+
+```text
+if EXPR stmt* [else stmt*] end
+while EXPR stmt* end
+do stmt* end EXPR
+for (decl | EXPR | none) (EXPR | none) (EXPR | none) stmt* end
+switch EXPR stmt* end        with "case EXPR" and "default" markers; falls through
+block stmt* end
+break   continue
+return (EXPR | none)
+label NAME   goto NAME
+print EXPR                   no newline
+println (EXPR | none)
+exit EXPR
+```
+
+`print` chooses its format from the C type: integers and `bool` in decimal,
+`char` as a character, floating point as `%g` (`%Lg` for `ldouble`), strings as
+text and other pointers as addresses.
+
+### Expressions
+
+| Form | C |
+|---|---|
+| `NAME` | variable, enum constant or function |
+| `add a b`, `sub`, `mul`, `div`, `mod` | `+ - * / %` |
+| `shl shr band bor bxor` | `<< >> & \| ^` |
+| `eq ne lt gt le ge land lor` | `== != < > <= >= && \|\|` |
+| `neg pos not bnot addr deref` | `- + ! ~ & *` |
+| `preinc predec postinc postdec a` | `++ --` |
+| `set a b` | `a = b` |
+| `opset OP a b` | `a OP= b`, for the arithmetic and bitwise operators |
+| `cond c a b` | `c ? a : b` |
+| `comma a b` | `a, b` |
+| `index a i` | `a[i]` |
+| `member FIELD a`, `arrow FIELD p` | `a.f`, `p->f` |
+| `cast TYPE a` | `(T)a` |
+| `sizeof TYPE`, `sizeofe a` | `sizeof` |
+| `call NAME a* end` | call by name |
+| `callp EXPR a* end` | call through a function pointer |
+| `true false null` | |
+| `readint`, `readnum` | read a `long long` / `double`; 0 on failure |
+| `readchar` | one byte, -1 at end of input |
+| `ateof` | nonzero once input has run out or a read failed |
+
+## Calling C
+
+```text
+extern "math.h" double $hypot "hypot" double double end
+extern "helper.c" double $scale "scalek" double double end
+```
+
+A `.h` name is included as a system header. A relative `.c` path is declared
+with the given prototype, then compiled and linked from the image's directory by
+`--run`. With `-o`, link it yourself. Link support beyond the C library and
+`libm` is not provided.
+
+## Semantics and errors
+
+Paintbrush has C11's semantics, including its undefined behaviour: array
+accesses, pointers, signed overflow and division by zero are not checked.
+`opset`, evaluation order and conversions behave as the generated C does.
+
+The compiler reports malformed canvases and syntax with cell and pixel positions. It
+checks that every name is declared somewhere, but leaves types and scoping to
+the C compiler, whose messages refer to a name `#A1B2C3` as `c_A1B2C3`.
+Nesting is limited to 512 levels.
+
+**Running a Paintbrush program runs native code.** It can call the C library and
+compile `.c` files beside it, so only run canvases you trust.
