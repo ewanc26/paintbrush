@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**83 of 120 implemented**, 0 partial, 37 planned.
+**84 of 120 implemented**, 0 partial, 36 planned.
 
 ## Language
 
@@ -135,7 +135,7 @@ where calling C might already cover them.
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
 | `lib.stdatomic` | C11 | planned |  |
 | `lib.stdbool` | C99 | implemented | bool, true and false from <stdbool.h> match C in differential tests. |
-| `lib.stddef` | C99 | planned |  |
+| `lib.stddef` | C99 | implemented | NULL from <stddef.h> used through extern, and size_t's size, match C in a differential test. offsetof and ptrdiff_t are not covered. |
 | `lib.stdint` | C99 | planned |  |
 | `lib.stdio` | C99 | implemented | Output and input through <stdio.h> (printf, scanf, getchar) match C in differential tests. |
 | `lib.stdlib` | C99 | implemented | Exit with a status through <stdlib.h> matches C in a differential test. |
