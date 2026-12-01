@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**82 of 120 implemented**, 0 partial, 38 planned.
+**83 of 120 implemented**, 0 partial, 37 planned.
 
 ## Language
 
@@ -127,7 +127,7 @@ where calling C might already cover them.
 | `lib.float` | C99 | implemented | Floating-point limits from <float.h>, used as values through extern, match C in a differential test. |
 | `lib.inttypes` | C99 | implemented | imaxabs from <inttypes.h>, called through extern, matches C in a differential test. The PRI format macros, which need string-literal concatenation, are not covered. |
 | `lib.limits` | C99 | implemented | Integer limits from <limits.h>, used as values through extern, match C in a differential test. |
-| `lib.locale` | C99 | planned |  |
+| `lib.locale` | C99 | implemented | setlocale from <locale.h> with LC_ALL, called through extern, returns non-null as in C in a differential test. Locale-dependent formatting is not covered. |
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
 | `lib.setjmp` | C99 | planned |  |
 | `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
