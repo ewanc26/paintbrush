@@ -89,6 +89,10 @@ main stmt* end                                   exactly one
                                                  inline: static inline; noreturn: _Noreturn
 extern "header" TYPE NAME "symbol" TYPE* end
 struct NAME (field TYPE NAME [bits N])* end   bits N: a bit-field of N bits
+
+A bit-field must be cast before `print`, as in `println cast int member f`:
+C's `_Generic` does not apply integer promotion to bit-fields, so printing one
+is rejected rather than printed incorrectly.
 union  NAME (field TYPE NAME)* end
 enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME
