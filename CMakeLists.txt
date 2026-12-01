@@ -8,7 +8,8 @@ find_package(ZLIB REQUIRED)
 
 add_library(paintbrush OBJECT
   src/image.cpp
-  src/canvas.cpp)
+  src/canvas.cpp
+  src/painter.cpp)
 target_link_libraries(paintbrush PRIVATE ZLIB::ZLIB)
 if(NOT MSVC)
   target_compile_options(paintbrush PRIVATE -Wall -Wextra)
