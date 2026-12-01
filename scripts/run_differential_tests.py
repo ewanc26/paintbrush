@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "differential"
-C_FLAGS = ["-std=c11", "-w", "-ffp-contract=off"]
+C_FLAGS = ["-std=c2x", "-w", "-ffp-contract=off"]
 
 
 def run(command, stdin=b""):

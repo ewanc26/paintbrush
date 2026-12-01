@@ -237,6 +237,11 @@ private:
             case Op::Enumt_: return base("enum " + use());
             case Op::Named_: return base(use());
             case Op::Valist_: return base("va_list");
+            case Op::Typeof_: {
+                // typeof EXPR names the type of an expression, C23.
+                const std::string of = expression();
+                return base("typeof(" + of + ")");
+            }
             case Op::Const_: return typed(inner, q + "const ");
             case Op::Volatile_: return typed(inner, q + "volatile ");
             case Op::Restrict_: return typed(inner, q + "restrict ");
