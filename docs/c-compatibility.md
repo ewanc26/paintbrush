@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**39 of 120 implemented**, 0 partial, 81 planned.
+**40 of 120 implemented**, 0 partial, 80 planned.
 
 ## Language
 
@@ -60,7 +60,7 @@ where calling C might already cover them.
 | `decl.initializers` | C99 | implemented | Scalar and aggregate initializers. |
 | `decl.designated-initializers` | C99 | implemented | Member and index designators. |
 | `decl.empty-initialization` | C23 | planned |  |
-| `decl.static-assert` | C11 | planned |  |
+| `decl.static-assert` | C11 | implemented | static_assert at file and block scope, checked by C _Static_assert in differential tests. A failed assertion reports the source line and message. |
 | `decl.attributes` | C23 | planned |  |
 | `control.if` | C99 | implemented | if and else. |
 | `control.while` | C99 | implemented | while loops. |

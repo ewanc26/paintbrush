@@ -91,6 +91,7 @@ struct NAME (field TYPE NAME)* end
 union  NAME (field TYPE NAME)* end
 enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME
+static_assert EXPR "message"                  checked at build time
 [alignas N] [static] var TYPE NAME              zero initialised
 [alignas N] [static] let TYPE NAME INIT
 ```
@@ -136,6 +137,7 @@ label NAME   goto NAME
 print EXPR                   no newline
 println (EXPR | none)
 exit EXPR
+static_assert EXPR "message"  checked at build time, at file or block scope
 ```
 
 `print` chooses its format from the C type: integers and `bool` in decimal,
