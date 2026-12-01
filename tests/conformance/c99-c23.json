@@ -104,7 +104,7 @@
     {"id": "lib.stdlib", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/variables.png"], "note": "Exit with a status through <stdlib.h> matches C in a differential test."},
     {"id": "lib.stdnoreturn", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.string", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_limits_float_string.png"], "note": "strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested."},
-    {"id": "lib.tgmath", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "lib.tgmath", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_tgmath.png"], "note": "sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered."},
     {"id": "lib.threads", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.time", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_time.png"], "note": "time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested."},
     {"id": "lib.uchar", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
