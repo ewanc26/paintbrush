@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**37 of 120 implemented**, 0 partial, 83 planned.
+**38 of 120 implemented**, 0 partial, 82 planned.
 
 ## Language
 
@@ -22,7 +22,7 @@ where calling C might already cover them.
 | `types.nullptr` | C23 | planned |  |
 | `types.object-representation` | C99 | planned |  |
 | `types.sizeof-alignof` | C99 | planned |  |
-| `types.qualifiers` | C11 | planned |  |
+| `types.qualifiers` | C11 | implemented | volatile objects and restrict-qualified pointers match C in differential tests. Qualified array-typedef compatibility rules and _Atomic remain pending. |
 | `types.pointers` | C99 | implemented | Address-of, indirection, arithmetic, pointers to pointers, const qualification and null. |
 | `types.function-types` | C99 | planned |  |
 | `types.arrays` | C99 | implemented | Fixed-bound and multidimensional arrays, decay and sizeof. |
