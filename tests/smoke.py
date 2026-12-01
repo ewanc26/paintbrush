@@ -267,6 +267,15 @@ def main():
         text.write_text("func int $f param int $x\n  var valist $ap\n  vastart $ap\n  return $x\nend\nmain end")
         result = run(text, "--run")
         check("vastart outside variadic", result.returncode == 1 and b"only valid in a variadic" in result.stderr, result.stderr)
+        # Imports: a cycle is an error, and so is a module with its own main.
+        first, second = tmp / "first.pbt", tmp / "second.pbt"
+        first.write_text('import "second.pbt"\nmain end')
+        second.write_text('import "first.pbt"')
+        result = run(first, "--run")
+        check("import cycle", result.returncode == 1 and b"import cycle" in result.stderr, result.stderr)
+        second.write_text("main end")
+        result = run(first, "--run")
+        check("module with main", result.returncode == 1 and b"may not have a main" in result.stderr, result.stderr)
         text.write_text('main println "direct" end')
         check("run text directly", run(text, "--run").stdout == b"direct\n")
 

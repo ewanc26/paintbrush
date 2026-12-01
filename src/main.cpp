@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <map>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -103,6 +104,54 @@ struct TempDir {
     }
     fs::path path;
 };
+
+pb::Image load_image(const std::string& path, const pb::PaintOptions& smallest, pb::SourceMap* map);
+
+// Loads canvases named by import instructions. Each module is compiled once;
+// importing one that is still loading is a cycle.
+class Modules {
+public:
+    // The top-level canvas counts as loading, so a module importing it is a cycle.
+    void enter(const std::string& path) { states_[key(path)] = 1; }
+
+    pb::Loader loader() {
+        return [this](const std::string& from, const std::string& target) { return load(from, target); };
+    }
+
+private:
+    static std::string key(const fs::path& path) {
+        std::error_code ignored;
+        const fs::path absolute = fs::weakly_canonical(path, ignored);
+        return ignored ? path.string() : absolute.string();
+    }
+
+    pb::Fragments load(const std::string& from, const std::string& target) {
+        const fs::path directory = fs::path(from).parent_path();
+        const fs::path file = (directory.empty() ? fs::path(".") : directory) / target;
+        int& state = states_[key(file)];
+        if (state == 2) return {};
+        if (state == 1) throw std::runtime_error(from + ": import cycle through " + target);
+        state = 1;
+        pb::SourceMap map;
+        pb::PaintOptions smallest;
+        smallest.cells = 1;
+        const pb::Image image = load_image(file.string(), smallest, &map);
+        pb::Fragments parts = pb::compile_module(image, file.string(), file.extension() == ".pbt" ? &map : nullptr,
+                                                 loader());
+        // FFI sources are named relative to the module that declares them.
+        const fs::path base = fs::absolute(file).parent_path();
+        for (auto& link : parts.links) link = (base / link).string();
+        states_[key(file)] = 2;
+        return parts;
+    }
+
+    std::map<std::string, int> states_;
+};
+
+pb::Image load_image(const std::string& path, const pb::PaintOptions& smallest, pb::SourceMap* map) {
+    if (fs::path(path).extension() == ".pbt") return pb::assemble(read_text(path), path, smallest, map);
+    return pb::read_png(path);
+}
 
 int run_program(const pb::Program& program, const std::string& source, const std::string& cc,
                 size_t cells_wide, const pb::SourceMap* map) {
@@ -203,10 +252,11 @@ int main(int argc, char** argv) {
             pb::SourceMap map;
             pb::PaintOptions smallest;
             smallest.cells = 1;
-            const pb::Image image = text ? pb::assemble(read_text(command), command, smallest, &map)
-                                         : pb::read_png(command);
+            const pb::Image image = load_image(command, smallest, &map);
             const pb::SourceMap* source_map = text ? &map : nullptr;
-            const pb::Program program = pb::compile(image, command, source_map);
+            Modules modules;
+            modules.enter(command);
+            const pb::Program program = pb::compile(image, command, source_map, modules.loader());
             if (!output.empty()) write_text(output, program.c_source);
             if (run) return run_program(program, command, cc, image.side / pb::kCell, source_map);
         } else {

@@ -35,6 +35,7 @@ compound
 generic
 bits
 vararg valist vastart vaarg vaend
+import
 """.split()
 
 

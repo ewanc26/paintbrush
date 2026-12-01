@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**47 of 120 implemented**, 0 partial, 73 planned.
+**48 of 120 implemented**, 0 partial, 72 planned.
 
 ## Language
 
@@ -92,7 +92,7 @@ where calling C might already cover them.
 
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
-| `pp.translation-units` | C99 | planned |  |
+| `pp.translation-units` | C99 | implemented | import adds another canvas to the program as one translation unit, with each module loaded once and cycles rejected, checked against C in a differential test. Separate compilation and linking of object files are not provided. |
 | `pp.header-interop` | C99 | planned |  |
 | `pp.conditional-compilation` | C99 | planned |  |
 | `pp.macros` | C99 | planned |  |
