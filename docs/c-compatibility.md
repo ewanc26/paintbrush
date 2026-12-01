@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**78 of 120 implemented**, 0 partial, 42 planned.
+**79 of 120 implemented**, 0 partial, 41 planned.
 
 ## Language
 
@@ -123,7 +123,7 @@ where calling C might already cover them.
 | `lib.complex` | C99 | planned |  |
 | `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
 | `lib.errno` | C99 | implemented | errno from <errno.h> is read and written through extern, and set by strtol on overflow, matching C in a differential test. Other error codes and errno in threads are not separately tested. |
-| `lib.fenv` | C99 | planned |  |
+| `lib.fenv` | C99 | implemented | fegetround and FE_TONEAREST from <fenv.h>, called and read through extern, match C in a differential test. Changing rounding modes and exception flags are not covered. |
 | `lib.float` | C99 | implemented | Floating-point limits from <float.h>, used as values through extern, match C in a differential test. |
 | `lib.inttypes` | C99 | implemented | imaxabs from <inttypes.h>, called through extern, matches C in a differential test. The PRI format macros, which need string-literal concatenation, are not covered. |
 | `lib.limits` | C99 | implemented | Integer limits from <limits.h>, used as values through extern, match C in a differential test. |
