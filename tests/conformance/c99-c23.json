@@ -76,7 +76,7 @@
     {"id": "pp.predefined-environment", "revision": "C23", "area": "preprocessor", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "pp.pragma", "revision": "C99", "area": "preprocessor", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "concurrency.atomics", "revision": "C11", "area": "concurrency", "status": "implemented", "tests": ["tests/differential/concurrency_atomics.png"], "note": "_Atomic objects and pointers to them support reads, writes and increments, matching C in a differential test. The test is single-threaded: it does not exercise concurrent access or the memory orderings."},
-    {"id": "concurrency.fences", "revision": "C11", "area": "concurrency", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "concurrency.fences", "revision": "C11", "area": "concurrency", "status": "implemented", "tests": ["tests/differential/concurrency_fences.png"], "note": "atomic_thread_fence with memory_order_seq_cst from <stdatomic.h> is called through extern and runs as in C, checked by a differential test. The ordering effects of fences are not observable in single-threaded tests and are not verified."},
     {"id": "concurrency.lock-free", "revision": "C11", "area": "concurrency", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "concurrency.threads", "revision": "C11", "area": "concurrency", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "concurrency.thread-local", "revision": "C11", "area": "concurrency", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
