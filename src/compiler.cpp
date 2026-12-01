@@ -54,6 +54,12 @@ public:
                     globals_ += at + declaration() + ";\n";
                     break;
                 }
+                case Op::Static_assert_: {
+                    take();
+                    const std::string at = line_directive(start);
+                    globals_ += at + static_assertion() + "\n";
+                    break;
+                }
                 default: take(); fail_at(start, "expected a declaration, function or main");
             }
         }
@@ -230,6 +236,14 @@ private:
 
     // ---- declarations ----------------------------------------------------
 
+    // static_assert EXPR "message", checked by the C compiler at build time.
+    std::string static_assertion() {
+        const std::string condition = expression();
+        const size_t where = (look(), at_);
+        if (take() != Op::Str_) fail_at(where, "static_assert needs a message string");
+        return "_Static_assert(" + condition + ", " + c_string(bytes()) + ");";
+    }
+
     // [alignas N] [static] (var | let) TYPE NAME [INIT]
     std::string declaration() {
         const std::string aligned = accept(Op::Alignas_) ? "_Alignas(" + expression() + ") " : "";
@@ -364,6 +378,7 @@ private:
             case Op::Let_:
             case Op::Alignas_:
             case Op::Static_: return line(declaration() + ";");
+            case Op::Static_assert_: take(); return line(static_assertion());
             case Op::Struct_:
             case Op::Union_:
             case Op::Enum_:
