@@ -34,6 +34,7 @@ inline noreturn
 compound
 generic
 bits
+vararg valist vastart vaarg vaend
 """.split()
 
 

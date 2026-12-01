@@ -85,7 +85,8 @@ Everything is prefix notation: an instruction comes before its operands, and
 
 ```text
 main stmt* end                                   exactly one
-[inline] [noreturn] func TYPE NAME (param TYPE NAME)* stmt* end
+[inline] [noreturn] func TYPE NAME (param TYPE NAME)* [variadic] stmt* end
+                                                 variadic: ... after the named parameters; extern accepts variadic too
                                                  inline: static inline; noreturn: _Noreturn
 extern "header" TYPE NAME "symbol" TYPE* end
 struct NAME (field TYPE NAME [bits N])* end   bits N: a bit-field of N bits
@@ -141,6 +142,8 @@ return (EXPR | none)
 label NAME   goto NAME
 print EXPR                   no newline
 println (EXPR | none)
+vastart LIST                   va_start, after the last named parameter
+vaend LIST                     va_end
 exit EXPR
 static_assert EXPR "message"  checked at build time, at file or block scope
 ```
@@ -170,6 +173,7 @@ text and other pointers as addresses.
 | `alignof TYPE` | `_Alignof(T)` |
 | `compound TYPE list ... end` | `(T){ ... }` |
 | `generic EXPR (TYPE EXPR)* default EXPR end` | `_Generic(...)` |
+| `vaarg LIST TYPE` | `va_arg(LIST, T)` |
 | `call NAME a* end` | call by name |
 | `callp EXPR a* end` | call through a function pointer |
 | `true false null` | |
