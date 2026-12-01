@@ -1,0 +1,540 @@
+// Single-pass translation from the pixel stream to C11. The language is a
+// prefix-notation tree, so each construct maps directly onto its C counterpart.
+#include "compiler.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <regex>
+#include <set>
+#include <stdexcept>
+
+#include "canvas.h"
+#include "opcodes.h"
+#include "runtime.h"
+
+namespace pb {
+namespace {
+
+constexpr int kMaxDepth = 512;
+
+class Compiler {
+public:
+    Compiler(const Image& image, const std::string& path) : canvas_(image, path) {}
+
+    Program run() {
+        bool has_main = false;
+        while (peek() != Op::Eof_) {
+            const size_t start = at_;
+            switch (peek()) {
+                case Op::Main_:
+                    take();
+                    if (has_main) fail_at(start, "a program has only one main");
+                    has_main = true;
+                    functions_ += "int main(void) {\n" + body(1) + "    return 0;\n}\n";
+                    break;
+                case Op::Func_: function(); break;
+                case Op::Extern_: external(); break;
+                case Op::Struct_:
+                case Op::Union_:
+                case Op::Enum_:
+                case Op::Typedef_: types_ += type_declaration(0); break;
+                case Op::Var_:
+                case Op::Let_:
+                case Op::Static_: globals_ += declaration() + ";\n"; break;
+                default: take(); fail_at(start, "expected a declaration, function or main");
+            }
+        }
+        if (!has_main) fail_at(at_, "program has no main");
+        for (const auto& [pixel, where] : uses_)
+            if (!declared_.count(pixel))
+                fail_at(where, "pattern " + name_of(pixel) +
+                                   " is not an instruction and is never declared as a name");
+        Program program;
+        program.c_source = std::string(kRuntime) + includes_ + types_ + prototypes_ + globals_ +
+                           functions_;
+        program.link_sources = links_;
+        return program;
+    }
+
+private:
+    [[noreturn]] void fail_at(size_t index, const std::string& why) const { canvas_.fail(index, why); }
+
+    // The next significant token, with nops skipped.
+    uint32_t look() {
+        for (; at_ < canvas_.count(); ++at_) {
+            const uint32_t token = canvas_.token(at_);
+            if (token != kNop) return token;
+        }
+        fail_at(canvas_.count() - 1, "canvas ends without eof");
+    }
+    Op peek() { return Op(look()); }
+    Op take() {
+        const Op op = peek();
+        ++at_;
+        return op;
+    }
+    bool accept(Op op) {
+        if (peek() != op) return false;
+        ++at_;
+        return true;
+    }
+    // Literal payloads are raw data: no nop skipping.
+    uint32_t data() {
+        if (at_ >= canvas_.count()) fail_at(canvas_.count() - 1, "literal runs off the canvas");
+        return canvas_.data(at_++);
+    }
+
+    static std::string name_of(uint32_t pixel) {
+        char buffer[12];
+        std::snprintf(buffer, sizeof buffer, "c_%06X", pixel);
+        return buffer;
+    }
+    std::string name() {
+        const uint32_t pixel = look();
+        if (const OpInfo* info = find_op(pixel))
+            fail_at(at_, std::string("expected a name, found '") + info->mnemonic + "'");
+        ++at_;
+        return name_of(pixel);
+    }
+    std::string declare() {
+        const uint32_t pixel = look();
+        std::string result = name();
+        declared_.insert(pixel);
+        return result;
+    }
+    std::string use() {
+        const uint32_t pixel = look();
+        const size_t where = at_;
+        std::string result = name();
+        uses_.emplace(pixel, where);
+        return result;
+    }
+
+    std::string bytes() {
+        const uint32_t length = data();
+        if (length > (canvas_.count() - at_) * 3) fail_at(at_ - 1, "literal runs off the canvas");
+        std::string out;
+        for (uint32_t i = 0; i < length; i += 3) {
+            const uint32_t p = data();
+            for (uint32_t j = 0; j < 3 && i + j < length; ++j) out += char((p >> (16 - 8 * j)) & 0xFF);
+        }
+        return out;
+    }
+    std::string string_literal(const char* what) {
+        const size_t where = at_;
+        if (take() != Op::Str_) fail_at(where, std::string("expected a string for ") + what);
+        return bytes();
+    }
+
+    struct Depth {
+        Depth(Compiler& c) : c_(c) {
+            if (++c_.depth_ > kMaxDepth) c_.fail_at(c_.at_, "program is nested too deeply");
+        }
+        ~Depth() { --c_.depth_; }
+        Compiler& c_;
+    };
+
+    // ---- types -----------------------------------------------------------
+
+    // Builds a C declarator for `inner` having the type at the cursor.
+    std::string typed(const std::string& inner, bool is_const = false) {
+        const Depth guard(*this);
+        const size_t where = (look(), at_);
+        const Op op = take();
+        const std::string q = is_const ? "const " : "";
+        const auto base = [&](const std::string& spelling) {
+            return q + spelling + (inner.empty() ? "" : " " + inner);
+        };
+        // Arrays and function pointers bind tighter than '*'.
+        const std::string grouped = !inner.empty() && inner[0] == '*' ? "(" + inner + ")" : inner;
+        switch (op) {
+            case Op::Void_: return base("void");
+            case Op::Bool_: return base("_Bool");
+            case Op::Char_: return base("char");
+            case Op::Schar_: return base("signed char");
+            case Op::Uchar_: return base("unsigned char");
+            case Op::Short_: return base("short");
+            case Op::Ushort_: return base("unsigned short");
+            case Op::Int_: return base("int");
+            case Op::Uint_: return base("unsigned int");
+            case Op::Long_: return base("long");
+            case Op::Ulong_: return base("unsigned long");
+            case Op::Llong_: return base("long long");
+            case Op::Ullong_: return base("unsigned long long");
+            case Op::Float_: return base("float");
+            case Op::Double_: return base("double");
+            case Op::Ldouble_: return base("long double");
+            case Op::Structt_: return base("struct " + use());
+            case Op::Uniont_: return base("union " + use());
+            case Op::Enumt_: return base("enum " + use());
+            case Op::Named_: return base(use());
+            case Op::Const_: return typed(inner, true);
+            case Op::Ptr_: return typed(std::string("*") + (is_const ? "const " : "") + inner);
+            case Op::Array_: {
+                const std::string extent = accept(Op::None_) ? "" : expression();
+                return typed(grouped + "[" + extent + "]", is_const);
+            }
+            case Op::Fnptr_: {
+                const std::string result_inner = "(*" + std::string(is_const ? "const " : "") + inner + ")";
+                // The return type precedes the parameters in the stream but
+                // wraps them in C, so parse it into a placeholder first.
+                const std::string result = typed("\x01");
+                std::string params;
+                while (!accept(Op::End_)) params += (params.empty() ? "" : ", ") + typed("");
+                std::string out = result;
+                out.replace(out.find('\x01'), 1,
+                            result_inner + "(" + (params.empty() ? "void" : params) + ")");
+                return out;
+            }
+            default: fail_at(where, "expected a type");
+        }
+    }
+
+    // ---- declarations ----------------------------------------------------
+
+    std::string declaration() {
+        const std::string prefix = accept(Op::Static_) ? "static " : "";
+        const size_t where = (look(), at_);
+        const Op op = take();
+        if (op != Op::Var_ && op != Op::Let_) fail_at(where, "static must precede var or let");
+        // Reserve the name's place: the type comes first in the stream.
+        std::string type = typed("\x01");
+        type.replace(type.find('\x01'), 1, declare());
+        return prefix + type + " = " + (op == Op::Let_ ? initializer() : "{0}");
+    }
+
+    std::string initializer() {
+        const Depth guard(*this);
+        if (!accept(Op::List_)) return expression();
+        std::string out;
+        while (!accept(Op::End_)) {
+            std::string item;
+            if (accept(Op::Dot_)) {
+                const std::string field = use();
+                item = "." + field + " = " + initializer();
+            } else if (accept(Op::At_)) {
+                const std::string index = expression();
+                item = "[" + index + "] = " + initializer();
+            } else {
+                item = initializer();
+            }
+            out += (out.empty() ? "" : ", ") + item;
+        }
+        return "{" + (out.empty() ? std::string("0") : out) + "}";
+    }
+
+    std::string type_declaration(int indent) {
+        const std::string pad(size_t(indent) * 4, ' ');
+        const Op op = take();
+        if (op == Op::Typedef_) {
+            std::string type = typed("\x01");
+            type.replace(type.find('\x01'), 1, declare());
+            return pad + "typedef " + type + ";\n";
+        }
+        const std::string tag = declare();
+        if (op == Op::Enum_) {
+            std::string out = pad + "enum " + tag + " {\n";
+            while (!accept(Op::End_)) {
+                out += pad + "    " + declare();
+                if (accept(Op::Set_)) out += " = " + expression();
+                out += ",\n";
+            }
+            return out + pad + "};\n";
+        }
+        const std::string kind = op == Op::Struct_ ? "struct " : "union ";
+        std::string out = pad + kind + tag + " {\n";
+        while (!accept(Op::End_)) {
+            const size_t where = (look(), at_);
+            if (!accept(Op::Field_)) fail_at(where, "expected field or end");
+            std::string type = typed("\x01");
+            type.replace(type.find('\x01'), 1, declare());
+            out += pad + "    " + type + ";\n";
+        }
+        return out + pad + "};\n";
+    }
+
+    void function() {
+        take();
+        std::string signature = typed("\x01");
+        const std::string id = declare();
+        std::string params;
+        while (accept(Op::Param_)) {
+            std::string type = typed("\x01");
+            type.replace(type.find('\x01'), 1, declare());
+            params += (params.empty() ? "" : ", ") + type;
+        }
+        signature.replace(signature.find('\x01'), 1,
+                          id + "(" + (params.empty() ? "void" : params) + ")");
+        prototypes_ += signature + ";\n";
+        const std::string text = body(1);
+        functions_ += signature + " {\n" + text + "}\n";
+    }
+
+    // extern "header" rettype name "symbol" type* end
+    void external() {
+        take();
+        const size_t where = at_;
+        const std::string header = string_literal("the header");
+        static const std::regex safe_header("[A-Za-z0-9_][A-Za-z0-9_./-]*\\.[ch]");
+        if (!std::regex_match(header, safe_header) || header.find("..") != std::string::npos)
+            fail_at(where, "header must be a .h name or a relative .c path");
+        std::string result = typed("\x01");
+        const std::string alias = declare();
+        const std::string symbol = string_literal("the C symbol");
+        static const std::regex identifier("[A-Za-z_][A-Za-z0-9_]*");
+        if (!std::regex_match(symbol, identifier)) fail_at(where, "C symbol must be an identifier");
+        std::string params;
+        while (!accept(Op::End_)) params += (params.empty() ? "" : ", ") + typed("");
+        if (header.back() == 'c') {
+            result.replace(result.find('\x01'), 1,
+                           symbol + "(" + (params.empty() ? "void" : params) + ")");
+            types_ += result + ";\n";
+            if (std::find(links_.begin(), links_.end(), header) == links_.end())
+                links_.push_back(header);
+        } else {
+            includes_ += "#include <" + header + ">\n";
+        }
+        types_ += "#define " + alias + " " + symbol + "\n";
+    }
+
+    // ---- statements ------------------------------------------------------
+
+    // Statements up to and including the closing end.
+    std::string body(int indent) {
+        std::string out;
+        while (!accept(Op::End_)) out += statement(indent);
+        return out;
+    }
+
+    std::string optional_expression() { return accept(Op::None_) ? "" : expression(); }
+
+    std::string statement(int indent) {
+        const Depth guard(*this);
+        const std::string pad(size_t(indent) * 4, ' ');
+        const auto line = [&](const std::string& text) { return pad + text + "\n"; };
+        switch (peek()) {
+            case Op::Var_:
+            case Op::Let_:
+            case Op::Static_: return line(declaration() + ";");
+            case Op::Struct_:
+            case Op::Union_:
+            case Op::Enum_:
+            case Op::Typedef_: return type_declaration(indent);
+            case Op::If_: {
+                take();
+                std::string out = line("if (" + expression() + ") {");
+                while (peek() != Op::End_ && peek() != Op::Else_) out += statement(indent + 1);
+                if (accept(Op::Else_)) {
+                    out += line("} else {");
+                    out += body(indent + 1);
+                } else {
+                    take();
+                }
+                return out + line("}");
+            }
+            case Op::While_: {
+                take();
+                const std::string head = line("while (" + expression() + ") {");
+                const std::string inner = body(indent + 1);
+                return head + inner + line("}");
+            }
+            case Op::Do_: {
+                take();
+                const std::string inner = body(indent + 1);
+                return line("do {") + inner + line("} while (" + expression() + ");");
+            }
+            case Op::For_: {
+                take();
+                std::string init;
+                if (!accept(Op::None_)) {
+                    const Op next = peek();
+                    init = next == Op::Var_ || next == Op::Let_ || next == Op::Static_ ? declaration()
+                                                                                       : expression();
+                }
+                const std::string condition = optional_expression();
+                const std::string step = optional_expression();
+                const std::string head = line("for (" + init + "; " + condition + "; " + step + ") {");
+                const std::string inner = body(indent + 1);
+                return head + inner + line("}");
+            }
+            case Op::Switch_: {
+                take();
+                const std::string head = line("switch (" + expression() + ") {");
+                const std::string inner = body(indent + 1);
+                return head + inner + line("}");
+            }
+            case Op::Block_: {
+                take();
+                const std::string inner = body(indent + 1);
+                return line("{") + inner + line("}");
+            }
+            case Op::Case_: take(); return line("case " + expression() + ":;");
+            case Op::Default_: take(); return line("default:;");
+            case Op::Break_: take(); return line("break;");
+            case Op::Continue_: take(); return line("continue;");
+            case Op::Return_: {
+                take();
+                const std::string value = optional_expression();
+                return line(value.empty() ? "return;" : "return " + value + ";");
+            }
+            case Op::Goto_: take(); return line("goto " + use() + ";");
+            case Op::Label_: take(); return line(declare() + ":;");
+            case Op::Exit_: take(); return line("exit(" + expression() + ");");
+            case Op::Print_: take(); return line("PB_PRINT(" + expression() + ");");
+            case Op::Println_: {
+                take();
+                if (accept(Op::None_)) return line("putchar('\\n');");
+                return line("PB_PRINT(" + expression() + "); putchar('\\n');");
+            }
+            default: return line(expression() + ";");
+        }
+    }
+
+    // ---- expressions -----------------------------------------------------
+
+    std::string expression() {
+        const Depth guard(*this);
+        const uint32_t pixel = look();
+        if (!find_op(pixel)) return use();
+        const size_t where = at_;
+        const Op op = take();
+        if (const char* symbol = binary_symbol(op)) {
+            const std::string left = expression();
+            const std::string right = expression();
+            return "(" + left + " " + symbol + " " + right + ")";
+        }
+        const auto prefix = [&](const char* symbol) { return "(" + std::string(symbol) + expression() + ")"; };
+        switch (op) {
+            case Op::Neg_: return prefix("- ");
+            case Op::Pos_: return prefix("+ ");
+            case Op::Not_: return prefix("!");
+            case Op::Bnot_: return prefix("~");
+            case Op::Addr_: return prefix("& ");
+            case Op::Deref_: return prefix("*");
+            case Op::Preinc_: return prefix("++");
+            case Op::Predec_: return prefix("--");
+            case Op::Postinc_: return "(" + expression() + "++)";
+            case Op::Postdec_: return "(" + expression() + "--)";
+            case Op::Set_: {
+                const std::string target = expression();
+                return "(" + target + " = " + expression() + ")";
+            }
+            case Op::Opset_: {
+                const size_t at = (look(), at_);
+                const Op inner = take();
+                const char* symbol = binary_symbol(inner);
+                static const std::set<Op> compound{Op::Add_,  Op::Sub_, Op::Mul_,  Op::Div_,
+                                                   Op::Mod_,  Op::Shl_, Op::Shr_,  Op::Band_,
+                                                   Op::Bor_,  Op::Bxor_};
+                if (!compound.count(inner)) fail_at(at, "opset needs an arithmetic or bitwise operator");
+                const std::string target = expression();
+                return "(" + target + " " + symbol + "= " + expression() + ")";
+            }
+            case Op::Cond_: {
+                const std::string c = expression();
+                const std::string a = expression();
+                return "(" + c + " ? " + a + " : " + expression() + ")";
+            }
+            case Op::Index_: {
+                const std::string base = expression();
+                return "(" + base + "[" + expression() + "])";
+            }
+            case Op::Member_: {
+                const std::string field = use();
+                return "(" + expression() + "." + field + ")";
+            }
+            case Op::Arrow_: {
+                const std::string field = use();
+                return "(" + expression() + "->" + field + ")";
+            }
+            case Op::Cast_: {
+                const std::string type = typed("");
+                return "((" + type + ")" + expression() + ")";
+            }
+            case Op::Sizeof_: return "(sizeof(" + typed("") + "))";
+            case Op::Sizeofe_: return "(sizeof " + expression() + ")";
+            case Op::Call_:
+            case Op::Callp_: {
+                const std::string callee = op == Op::Call_ ? use() : "(" + expression() + ")";
+                std::string args;
+                while (!accept(Op::End_)) {
+                    const std::string arg = expression();
+                    args += (args.empty() ? "" : ", ") + arg;
+                }
+                return callee + "(" + args + ")";
+            }
+            case Op::Lit_: return std::to_string(data());
+            case Op::Chr_: {
+                const uint32_t v = data();
+                if (v > 255) fail_at(at_ - 1, "character literal out of range");
+                return "((char)" + std::to_string(v) + ")";
+            }
+            case Op::Str_: return c_string(bytes());
+            case Op::Num_: {
+                const std::string text = bytes();
+                static const std::regex numeric(
+                    "((0[xX][0-9a-fA-F]+|0[bB][01]+|[0-9]+)([uU]?(l|L|ll|LL)?|(l|L|ll|LL)[uU])|"
+                    "(([0-9]+\\.[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+|"
+                    "0[xX]([0-9a-fA-F]+\\.?[0-9a-fA-F]*|\\.[0-9a-fA-F]+)[pP][+-]?[0-9]+)[fFlL]?)");
+                if (text.size() > 128 || !std::regex_match(text, numeric))
+                    fail_at(where, "invalid numeric literal");
+                return "(" + text + ")";
+            }
+            case Op::True_: return "((_Bool)1)";
+            case Op::False_: return "((_Bool)0)";
+            case Op::Null_: return "((void *)0)";
+            case Op::Comma_: {
+                const std::string left = expression();
+                return "(" + left + ", " + expression() + ")";
+            }
+            case Op::Readint_: return "pb_read_int()";
+            case Op::Readnum_: return "pb_read_num()";
+            case Op::Readchar_: return "getchar()";
+            case Op::Ateof_: return "pb_at_eof()";
+            default:
+                fail_at(where, std::string("'") + find_op(pixel)->mnemonic +
+                                   "' cannot appear in an expression");
+        }
+    }
+
+    static const char* binary_symbol(Op op) {
+        static const std::map<Op, const char*> table{
+            {Op::Add_, "+"},  {Op::Sub_, "-"},  {Op::Mul_, "*"},   {Op::Div_, "/"},
+            {Op::Mod_, "%"},  {Op::Shl_, "<<"}, {Op::Shr_, ">>"},  {Op::Band_, "&"},
+            {Op::Bor_, "|"},  {Op::Bxor_, "^"}, {Op::Eq_, "=="},   {Op::Ne_, "!="},
+            {Op::Lt_, "<"},   {Op::Gt_, ">"},   {Op::Le_, "<="},   {Op::Ge_, ">="},
+            {Op::Land_, "&&"}, {Op::Lor_, "||"}};
+        const auto it = table.find(op);
+        return it == table.end() ? nullptr : it->second;
+    }
+
+    static std::string c_string(const std::string& data) {
+        std::string out = "\"";
+        for (unsigned char c : data) {
+            // Escaping '?' keeps trigraphs inert.
+            if (c < 32 || c >= 127 || c == '"' || c == '\\' || c == '?') {
+                char buffer[5];
+                std::snprintf(buffer, sizeof buffer, "\\%03o", c);
+                out += buffer;
+            } else {
+                out += char(c);
+            }
+        }
+        return out + "\"";
+    }
+
+    const Canvas canvas_;
+    size_t at_ = 0;
+    int depth_ = 0;
+    std::string includes_, types_, prototypes_, globals_, functions_;
+    std::vector<std::string> links_;
+    std::set<uint32_t> declared_;
+    std::map<uint32_t, size_t> uses_;
+};
+
+}  // namespace
+
+Program compile(const Image& image, const std::string& path) { return Compiler(image, path).run(); }
+
+}  // namespace pb
