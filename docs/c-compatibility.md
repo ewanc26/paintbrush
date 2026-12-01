@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**43 of 120 implemented**, 0 partial, 77 planned.
+**44 of 120 implemented**, 0 partial, 76 planned.
 
 ## Language
 
@@ -51,7 +51,7 @@ where calling C might already cover them.
 | `expr.sequencing` | C23 | planned |  |
 | `expr.function-calls` | C99 | planned |  |
 | `expr.compound-literals` | C99 | implemented | Compound literals of struct and array type, used as arguments and subscripted, match C in differential tests. Compound literals with an incomplete array type and designated forms beyond the initializer grammar remain pending. |
-| `expr.generic-selection` | C11 | planned |  |
+| `expr.generic-selection` | C11 | implemented | _Generic selection over scalar types, with a default, matches C in differential tests. Selection over qualified pointer and array types remains pending. |
 | `expr.nullptr-conversions` | C23 | planned |  |
 | `decl.explicit-declarations` | C99 | planned |  |
 | `decl.storage-duration` | C11 | planned |  |

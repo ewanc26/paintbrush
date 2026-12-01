@@ -39,7 +39,7 @@
     {"id": "expr.sequencing", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "expr.function-calls", "revision": "C99", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "expr.compound-literals", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/expr_compound_literals.png"], "note": "Compound literals of struct and array type, used as arguments and subscripted, match C in differential tests. Compound literals with an incomplete array type and designated forms beyond the initializer grammar remain pending."},
-    {"id": "expr.generic-selection", "revision": "C11", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "expr.generic-selection", "revision": "C11", "area": "language", "status": "implemented", "tests": ["tests/differential/expr_generic_selection.png"], "note": "_Generic selection over scalar types, with a default, matches C in differential tests. Selection over qualified pointer and array types remains pending."},
     {"id": "expr.nullptr-conversions", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "decl.explicit-declarations", "revision": "C99", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "decl.storage-duration", "revision": "C11", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
