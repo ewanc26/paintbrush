@@ -160,7 +160,7 @@ int run_program(const pb::Program& program, const std::string& source, const std
     const std::string binary = (temp.path / "program").string();
     write_text(c_file, program.c_source);
     // Mistakes C would merely warn about are errors here.
-    std::vector<std::string> build{cc, "-std=c11", "-O1", "-ffp-contract=off",
+    std::vector<std::string> build{cc, "-std=c2x", "-O1", "-ffp-contract=off",
                                    "-Werror=implicit-function-declaration",
                                    "-Werror=incompatible-pointer-types", "-Werror=int-conversion",
                                    c_file};

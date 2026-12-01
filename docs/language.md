@@ -102,6 +102,8 @@ static_assert EXPR "message"                  checked at build time
 [alignas N] [static] let TYPE NAME INIT
 ```
 
+Programs are compiled as C23 (`-std=c2x`), so C23 facilities are available.
+
 Functions may call each other in any order. Types must be declared before use.
 
 ```text
@@ -188,6 +190,7 @@ text and other pointers as addresses.
 | `compound TYPE list ... end` | `(T){ ... }` |
 | `generic EXPR (TYPE EXPR)* default EXPR end` | `_Generic(...)` |
 | `vaarg LIST TYPE` | `va_arg(LIST, T)` |
+| `typeof EXPR` (a type) | `typeof(EXPR)` |
 | `call NAME a* end` | call by name |
 | `callp EXPR a* end` | call through a function pointer |
 | `true false null` | |

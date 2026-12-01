@@ -21,7 +21,7 @@
     {"id": "types.unions", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/types_unions.png"], "note": "Tagged unions with shared storage."},
     {"id": "types.enumerations", "revision": "C23", "area": "language", "status": "implemented", "tests": ["tests/differential/types_enums.png"], "note": "Implicit and explicit enumerator values."},
     {"id": "types.aliases", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/types_typedef.png"], "note": "typedef of scalar, array and function pointer types."},
-    {"id": "types.typeof", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "types.typeof", "revision": "C23", "area": "language", "status": "implemented", "tests": ["tests/differential/types_typeof.png"], "note": "typeof of an expression as a declaration type matches C23 typeof in a differential test. typeof_unqual and typeof applied to a type name remain pending."},
     {"id": "types.auto-inference", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "types.constexpr", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "expr.integer-constant-expressions", "revision": "C99", "area": "language", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
