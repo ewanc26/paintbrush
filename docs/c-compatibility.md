@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**85 of 120 implemented**, 0 partial, 35 planned.
+**86 of 120 implemented**, 0 partial, 34 planned.
 
 ## Language
 
@@ -139,7 +139,7 @@ where calling C might already cover them.
 | `lib.stdint` | C99 | planned |  |
 | `lib.stdio` | C99 | implemented | Output and input through <stdio.h> (printf, scanf, getchar) match C in differential tests. |
 | `lib.stdlib` | C99 | implemented | Exit with a status through <stdlib.h> matches C in a differential test. |
-| `lib.stdnoreturn` | C11 | planned |  |
+| `lib.stdnoreturn` | C11 | implemented | noreturn from <stdnoreturn.h>, as the macro, matches Paintbrush's noreturn function in a differential test that exits from a noreturn function. |
 | `lib.string` | C99 | implemented | strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested. |
 | `lib.tgmath` | C99 | implemented | sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered. |
 | `lib.threads` | C11 | planned |  |
