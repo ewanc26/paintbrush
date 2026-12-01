@@ -153,6 +153,11 @@ If you find this project useful, consider supporting its development:
 The blocky layouts are original artwork inspired by Minecraft and use none of its
 assets. Paintbrush is not affiliated with or endorsed by Mojang or Microsoft.
 
+## Roadmap
+
+Paintbrush is growing towards the capabilities of C99 to C23, scored feature by
+feature in [the compatibility table](docs/c-compatibility.md).
+
 ## Licence
 
 [AGPL-3.0](LICENSE).

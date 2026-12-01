@@ -25,5 +25,7 @@ ctest --test-dir build --output-on-failure
 - After changing the painter, repaint, regenerate `docs/layouts` with
   `paintbrush asm examples/hello.pbt --layout NAME`, and look at the results.
 - Keep the language reference and capability matrix aligned with behaviour.
+- When a feature lands, update `tests/conformance/c99-c23.json` and run
+  `scripts/check_c_conformance.py --update`.
 - Keep changes focused and use a feature branch and pull request.
 - Do not commit generated build directories or compiler outputs.
