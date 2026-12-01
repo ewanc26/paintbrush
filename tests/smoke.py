@@ -276,6 +276,9 @@ def main():
         second.write_text("main end")
         result = run(first, "--run")
         check("module with main", result.returncode == 1 and b"may not have a main" in result.stderr, result.stderr)
+        text.write_text("let auto $x 3\nmain end")
+        result = run(text, "--run")
+        check("auto at file scope", result.returncode == 1 and b"only valid for a let at block scope" in result.stderr, result.stderr)
         text.write_text('main println "direct" end')
         check("run text directly", run(text, "--run").stdout == b"direct\n")
 

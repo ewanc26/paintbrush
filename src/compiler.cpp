@@ -80,7 +80,9 @@ public:
                 case Op::Static_:
                 case Op::Alignas_: {
                     const std::string at = line_directive(start);
+                    file_scope_declaration_ = true;
                     globals_ += at + declaration() + ";\n";
+                    file_scope_declaration_ = false;
                     break;
                 }
                 case Op::Static_assert_: {
@@ -237,6 +239,11 @@ private:
             case Op::Enumt_: return base("enum " + use());
             case Op::Named_: return base(use());
             case Op::Valist_: return base("va_list");
+            // auto infers a declaration's type from its initializer (C23), so the
+            // declaration must be let, at block scope.
+            case Op::Auto_:
+                if (file_scope_declaration_) fail_at(where, "auto is only valid for a let at block scope");
+                return base("auto");
             case Op::Typeof_: {
                 // typeof EXPR names the type of an expression, C23.
                 const std::string of = expression();
@@ -685,6 +692,7 @@ private:
     const Loader loader_;
     const bool module_;
     size_t start_of_main_ = 0;
+    bool file_scope_declaration_ = false;  // a top-level declaration is being written
     std::string variadic_last_;  // the last named parameter of the variadic function being built
     std::map<uint32_t, size_t> uses_;
 };
