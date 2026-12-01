@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**72 of 120 implemented**, 0 partial, 48 planned.
+**73 of 120 implemented**, 0 partial, 47 planned.
 
 ## Language
 
@@ -143,7 +143,7 @@ where calling C might already cover them.
 | `lib.string` | C99 | implemented | strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested. |
 | `lib.tgmath` | C99 | planned |  |
 | `lib.threads` | C11 | planned |  |
-| `lib.time` | C99 | planned |  |
+| `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
 | `lib.uchar` | C11 | planned |  |
 | `lib.wchar` | C99 | planned |  |
 | `lib.wctype` | C99 | planned |  |

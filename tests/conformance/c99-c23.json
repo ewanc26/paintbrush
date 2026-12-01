@@ -106,7 +106,7 @@
     {"id": "lib.string", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_limits_float_string.png"], "note": "strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested."},
     {"id": "lib.tgmath", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.threads", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
-    {"id": "lib.time", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "lib.time", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_time.png"], "note": "time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested."},
     {"id": "lib.uchar", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.wchar", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.wctype", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
