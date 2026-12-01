@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**49 of 120 implemented**, 0 partial, 71 planned.
+**50 of 120 implemented**, 0 partial, 70 planned.
 
 ## Language
 
@@ -34,7 +34,7 @@ where calling C might already cover them.
 | `types.enumerations` | C23 | implemented | Implicit and explicit enumerator values. |
 | `types.aliases` | C99 | implemented | typedef of scalar, array and function pointer types. |
 | `types.typeof` | C23 | implemented | typeof of an expression as a declaration type matches C23 typeof in a differential test. typeof_unqual and typeof applied to a type name remain pending. |
-| `types.auto-inference` | C23 | planned |  |
+| `types.auto-inference` | C23 | implemented | let auto infers a block-scope object's type from its initializer, matching C23 auto in a differential test. File-scope auto is rejected with the source position, as C requires. |
 | `types.constexpr` | C23 | planned |  |
 | `expr.integer-constant-expressions` | C99 | planned |  |
 | `expr.integer-promotions` | C99 | planned |  |

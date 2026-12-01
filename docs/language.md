@@ -99,7 +99,7 @@ enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME
 static_assert EXPR "message"                  checked at build time
 [alignas N] [static] var TYPE NAME              zero initialised
-[alignas N] [static] let TYPE NAME INIT
+[alignas N] [static] let TYPE NAME INIT     TYPE may be auto (C23), block scope only
 ```
 
 Programs are compiled as C23 (`-std=c2x`), so C23 facilities are available.
