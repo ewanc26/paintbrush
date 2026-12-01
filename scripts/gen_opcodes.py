@@ -31,6 +31,7 @@ volatile restrict
 alignof alignas
 static_assert
 inline noreturn
+compound
 """.split()
 
 

@@ -164,6 +164,7 @@ text and other pointers as addresses.
 | `cast TYPE a` | `(T)a` |
 | `sizeof TYPE`, `sizeofe a` | `sizeof` |
 | `alignof TYPE` | `_Alignof(T)` |
+| `compound TYPE list ... end` | `(T){ ... }` |
 | `call NAME a* end` | call by name |
 | `callp EXPR a* end` | call through a function pointer |
 | `true false null` | |
