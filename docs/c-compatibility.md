@@ -8,15 +8,15 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**51 of 120 implemented**, 0 partial, 69 planned.
+**68 of 120 implemented**, 0 partial, 52 planned.
 
 ## Language
 
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
-| `types.integer-model` | C99 | planned |  |
+| `types.integer-model` | C99 | implemented | Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests. |
 | `types.bitint` | C23 | planned |  |
-| `types.floating-model` | C99 | planned |  |
+| `types.floating-model` | C99 | implemented | float, double and long double values and their printing match C in differential tests. |
 | `types.complex` | C99 | planned |  |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
 | `types.nullptr` | C23 | implemented | The C23 nullptr constant converts to pointers and compares equal to null pointers, matching C23 in differential tests. The nullptr_t type name is not provided, and C23 default initialisation of nullptr_t objects is not exposed. |
@@ -24,7 +24,7 @@ where calling C might already cover them.
 | `types.sizeof-alignof` | C99 | implemented | Alignment of a type matches C _Alignof, and objects can be given a stronger alignment with alignas, checked against C _Alignas in differential tests. Alignment of expressions, struct fields and _Alignas on types remain pending. |
 | `types.qualifiers` | C11 | implemented | volatile objects and restrict-qualified pointers match C in differential tests. Qualified array-typedef compatibility rules and _Atomic remain pending. |
 | `types.pointers` | C99 | implemented | Address-of, indirection, arithmetic, pointers to pointers, const qualification and null. |
-| `types.function-types` | C99 | planned |  |
+| `types.function-types` | C99 | implemented | Typed parameter and return types lower to C function types and are called with checked arguments, matching C in differential tests. |
 | `types.arrays` | C99 | implemented | Fixed-bound and multidimensional arrays, decay and sizeof. |
 | `types.vla` | C99 | planned |  |
 | `types.structures` | C99 | implemented | Tagged structures with named fields, positional initialization, nesting, assignment and member access match C in differential tests. Bit-fields are tracked separately. Flexible array members and anonymous members remain pending. |
@@ -44,22 +44,22 @@ where calling C might already cover them.
 | `expr.shifts` | C99 | implemented | Left and right shifts. |
 | `expr.assignment` | C99 | implemented | Simple and compound assignment, including structures. |
 | `expr.increment-decrement` | C99 | implemented | Prefix and postfix forms. |
-| `expr.address-indirection` | C99 | planned |  |
-| `expr.subscript-member` | C99 | planned |  |
+| `expr.address-indirection` | C99 | implemented | Address-of and indirection through pointers to integers, pointers to pointers and to structs match C in differential tests. |
+| `expr.subscript-member` | C99 | implemented | Subscripting arrays and member access through structs match C in differential tests. Pointer-to-member through unions is not separately tested. |
 | `expr.casts` | C99 | implemented | Explicit conversions between scalar and pointer types. |
 | `expr.conditional` | C99 | implemented | The conditional operator. |
 | `expr.sequencing` | C23 | planned |  |
-| `expr.function-calls` | C99 | planned |  |
+| `expr.function-calls` | C99 | implemented | Calls with arguments and returns, forward calls and calls through function pointers match C in differential tests. |
 | `expr.compound-literals` | C99 | implemented | Compound literals of struct and array type, used as arguments and subscripted, match C in differential tests. Compound literals with an incomplete array type and designated forms beyond the initializer grammar remain pending. |
 | `expr.generic-selection` | C11 | implemented | _Generic selection over scalar types, with a default, matches C in differential tests. Selection over qualified pointer and array types remains pending. |
 | `expr.nullptr-conversions` | C23 | planned |  |
 | `decl.explicit-declarations` | C99 | planned |  |
-| `decl.storage-duration` | C11 | planned |  |
-| `decl.linkage` | C99 | planned |  |
-| `decl.storage-specifiers` | C11 | planned |  |
+| `decl.storage-duration` | C11 | implemented | Static local objects keep their value between calls, matching C in differential tests. |
+| `decl.linkage` | C99 | implemented | File-scope static functions and objects have internal linkage, matching C in differential tests. |
+| `decl.storage-specifiers` | C11 | implemented | static and extern declarations match C in differential tests. |
 | `decl.initializers` | C99 | implemented | Scalar and aggregate initializers. |
 | `decl.designated-initializers` | C99 | implemented | Member and index designators. |
-| `decl.empty-initialization` | C23 | planned |  |
+| `decl.empty-initialization` | C23 | implemented | Objects declared without an initializer are zero-initialized, matching C in differential tests. |
 | `decl.static-assert` | C11 | implemented | static_assert at file and block scope, checked by C _Static_assert in differential tests. A failed assertion reports the source line and message. |
 | `decl.attributes` | C23 | planned |  |
 | `control.if` | C99 | implemented | if and else. |
@@ -72,7 +72,7 @@ where calling C might already cover them.
 | `control.goto-labels` | C23 | implemented | goto and labels. |
 | `control.return` | C99 | implemented | Returns with and without a value. |
 | `func.typed-signatures` | C99 | implemented | Typed parameters and returns. |
-| `func.prototypes` | C99 | planned |  |
+| `func.prototypes` | C99 | implemented | Generated prototypes allow functions to call later definitions, matching C in differential tests. |
 | `func.variadic` | C99 | implemented | Variadic functions with a named parameter, va_start, va_arg and va_end, and calls to variadic C library functions through extern, match C in differential tests. Passing va_list between functions and va_copy remain pending. |
 | `func.recursion` | C99 | implemented | Direct and mutual recursion. |
 | `func.inline` | C99 | implemented | inline functions lower to static inline, checked against C in differential tests. Inline across translation units is not provided because each program is one translation unit. |
@@ -93,7 +93,7 @@ where calling C might already cover them.
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
 | `pp.translation-units` | C99 | implemented | import adds another canvas to the program as one translation unit, with each module loaded once and cycles rejected, checked against C in a differential test. Separate compilation and linking of object files are not provided. |
-| `pp.header-interop` | C99 | planned |  |
+| `pp.header-interop` | C99 | implemented | System headers are included and their declarations used, matching C in a differential test. |
 | `pp.conditional-compilation` | C99 | planned |  |
 | `pp.macros` | C99 | planned |  |
 | `pp.variadic-vaopt` | C23 | planned |  |
@@ -121,24 +121,24 @@ where calling C might already cover them.
 |---|---|---|---|
 | `lib.assert` | C99 | planned |  |
 | `lib.complex` | C99 | planned |  |
-| `lib.ctype` | C99 | planned |  |
+| `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
 | `lib.errno` | C99 | planned |  |
 | `lib.fenv` | C99 | planned |  |
 | `lib.float` | C99 | planned |  |
 | `lib.inttypes` | C99 | planned |  |
 | `lib.limits` | C99 | planned |  |
 | `lib.locale` | C99 | planned |  |
-| `lib.math` | C99 | planned |  |
+| `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
 | `lib.setjmp` | C99 | planned |  |
 | `lib.signal` | C99 | planned |  |
 | `lib.stdalign` | C11 | planned |  |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
 | `lib.stdatomic` | C11 | planned |  |
-| `lib.stdbool` | C99 | planned |  |
+| `lib.stdbool` | C99 | implemented | bool, true and false from <stdbool.h> match C in differential tests. |
 | `lib.stddef` | C99 | planned |  |
 | `lib.stdint` | C99 | planned |  |
-| `lib.stdio` | C99 | planned |  |
-| `lib.stdlib` | C99 | planned |  |
+| `lib.stdio` | C99 | implemented | Output and input through <stdio.h> (printf, scanf, getchar) match C in differential tests. |
+| `lib.stdlib` | C99 | implemented | Exit with a status through <stdlib.h> matches C in a differential test. |
 | `lib.stdnoreturn` | C11 | planned |  |
 | `lib.string` | C99 | planned |  |
 | `lib.tgmath` | C99 | planned |  |
