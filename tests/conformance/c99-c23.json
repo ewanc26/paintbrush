@@ -93,7 +93,7 @@
     {"id": "lib.locale", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.math", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/ffi_call.png"], "note": "Calls to <math.h> functions (hypot, cbrt) match C in a differential test."},
     {"id": "lib.setjmp", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
-    {"id": "lib.signal", "revision": "C99", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
+    {"id": "lib.signal", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/lib_signal.png"], "note": "signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered."},
     {"id": "lib.stdalign", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},
     {"id": "lib.stdarg", "revision": "C99", "area": "library", "status": "implemented", "tests": ["tests/differential/func_variadic.png"], "note": "va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided."},
     {"id": "lib.stdatomic", "revision": "C11", "area": "library", "status": "planned", "tests": [], "note": "Not yet verified for Paintbrush."},

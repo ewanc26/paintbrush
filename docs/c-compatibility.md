@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**81 of 120 implemented**, 0 partial, 39 planned.
+**82 of 120 implemented**, 0 partial, 38 planned.
 
 ## Language
 
@@ -130,7 +130,7 @@ where calling C might already cover them.
 | `lib.locale` | C99 | planned |  |
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
 | `lib.setjmp` | C99 | planned |  |
-| `lib.signal` | C99 | planned |  |
+| `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
 | `lib.stdalign` | C11 | planned |  |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
 | `lib.stdatomic` | C11 | planned |  |
