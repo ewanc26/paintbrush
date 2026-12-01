@@ -252,6 +252,7 @@ private:
             case Op::Const_: return typed(inner, q + "const ");
             case Op::Volatile_: return typed(inner, q + "volatile ");
             case Op::Restrict_: return typed(inner, q + "restrict ");
+            case Op::Atomic_: return typed(inner, q + "_Atomic ");
             case Op::Ptr_: return typed("*" + q + inner);
             case Op::Array_: {
                 const std::string extent = accept(Op::None_) ? "" : expression();
@@ -293,7 +294,10 @@ private:
         // Reserve the name's place: the type comes first in the stream.
         std::string type = typed("\x01");
         type.replace(type.find('\x01'), 1, declare());
-        return prefix + type + " = " + (op == Op::Let_ ? initializer() : "{0}");
+        // Atomic scalars take no braces in Clang, so they are zeroed by plain 0.
+        const bool atomic = type.find("_Atomic") != std::string::npos;
+        const std::string zero = atomic ? "0" : "{0}";
+        return prefix + type + " = " + (op == Op::Let_ ? initializer() : zero);
     }
 
     std::string initializer() {

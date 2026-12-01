@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**74 of 120 implemented**, 0 partial, 46 planned.
+**75 of 120 implemented**, 0 partial, 45 planned.
 
 ## Language
 
@@ -107,7 +107,7 @@ where calling C might already cover them.
 
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
-| `concurrency.atomics` | C11 | planned |  |
+| `concurrency.atomics` | C11 | implemented | _Atomic objects and pointers to them support reads, writes and increments, matching C in a differential test. The test is single-threaded: it does not exercise concurrent access or the memory orderings. |
 | `concurrency.fences` | C11 | planned |  |
 | `concurrency.lock-free` | C11 | planned |  |
 | `concurrency.threads` | C11 | planned |  |

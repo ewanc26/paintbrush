@@ -36,6 +36,7 @@ generic
 bits
 vararg valist vastart vaarg vaend
 import
+atomic
 typeof
 auto
 nullptr
