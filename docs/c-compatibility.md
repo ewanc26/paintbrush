@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**84 of 120 implemented**, 0 partial, 36 planned.
+**85 of 120 implemented**, 0 partial, 35 planned.
 
 ## Language
 
@@ -131,7 +131,7 @@ where calling C might already cover them.
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
 | `lib.setjmp` | C99 | planned |  |
 | `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
-| `lib.stdalign` | C11 | planned |  |
+| `lib.stdalign` | C11 | implemented | alignas and alignof from <stdalign.h>, as macros, match C in a differential test. The macros are checked against their keyword forms in Paintbrush, which has no header. |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
 | `lib.stdatomic` | C11 | planned |  |
 | `lib.stdbool` | C99 | implemented | bool, true and false from <stdbool.h> match C in differential tests. |
