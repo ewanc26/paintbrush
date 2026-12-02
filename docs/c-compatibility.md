@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**117 of 120 implemented**, 3 partial, 0 planned.
+**118 of 120 implemented**, 2 partial, 0 planned.
 
 ## Language
 
@@ -112,7 +112,7 @@ where calling C might already cover them.
 | `concurrency.lock-free` | C11 | implemented | The ATOMIC_INT_LOCK_FREE property macro from <stdatomic.h> is read through extern and reports int atomics as lock-free, matching C in a differential test. Other atomic types and is_lock_free calls are not tested. |
 | `concurrency.threads` | C11 | implemented | Creating and joining threads with thrd_create and thrd_join, sharing an atomic counter, matches C in a differential test. Every platform runs Paintbrush's own C11 threads API (compat/threads.h, over POSIX threads), so results match everywhere. |
 | `concurrency.thread-local` | C11 | implemented | Thread-local objects, declared with _Thread_local and initialized per thread, keep separate values in threads, matching C in a differential test. |
-| `concurrency.sync` | C11 | foundation | Mutexes from <threads.h> (mtx_init, mtx_lock, mtx_unlock, mtx_destroy) protect a shared counter across threads, matching C in a differential test. Condition variables and recursive or timed mutexes are not yet tested. |
+| `concurrency.sync` | C11 | implemented | Mutexes and condition variables from <threads.h> (mtx_*, cnd_*) coordinate threads, matching C in differential tests. Recursive and timed mutexes are not supported. |
 | `concurrency.memory-model` | C11 | foundation | A release store and acquire load pass data between two threads, matching C in a differential test. This shows one message-passing pattern; the other memory orderings and their guarantees are not separately tested. |
 
 ## Library
