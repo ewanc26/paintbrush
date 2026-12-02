@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**88 of 120 implemented**, 1 partial, 31 planned.
+**89 of 120 implemented**, 1 partial, 30 planned.
 
 ## Language
 
@@ -97,7 +97,7 @@ where calling C might already cover them.
 | `pp.conditional-compilation` | C99 | implemented | #define, #if, #else and #endif pass through to C and select the same branch as C in a differential test. |
 | `pp.macros` | C99 | implemented | Macros are defined and used through a directive instruction that passes preprocessor text to C, matching C in a differential test. Paintbrush does not check directives itself. |
 | `pp.variadic-vaopt` | C23 | planned |  |
-| `pp.elifdef` | C23 | planned |  |
+| `pp.elifdef` | C23 | implemented | #elifdef from C23 passes through to C and selects the same branch as C in a differential test. |
 | `pp.warning` | C23 | planned |  |
 | `pp.embed` | C23 | planned | Not implemented: #embed fails on both CI compilers. Needs a newer compiler or a design decision on preprocessing. |
 | `pp.predefined-environment` | C23 | planned |  |
