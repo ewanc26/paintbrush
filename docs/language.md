@@ -54,7 +54,8 @@ Each cell's two colours are the average of the source picture under its two sets
 of pixels, pushed apart where the picture is flat. The source is a generated
 scene, seeded from the program (`--seed` varies it), or the `--onto` picture.
 `--layout` fixes the scene's arrangement (`paintbrush layouts` lists them). A
-layout draws components from its own theme only.
+layout draws components from its own theme only. A seed chooses among the first
+eighteen layouts, so the newer ones need `--layout`.
 
 | Theme | Layouts |
 |---|---|
@@ -62,6 +63,9 @@ layout draws components from its own theme only.
 | Pagan and Celtic | `henge`, `wheel`, `passage`, `grove` |
 | Countryside | `mountains`, `desert`, `ocean`, `forest`, `cosmos`, `city` |
 | Blocky | `overworld`, `mineshaft`, `netherworld`, `voidlands` |
+| Deep sea | `reef`, `wreck`, `trench`, `kelp` |
+| Frozen north | `aurora`, `blizzard`, `frozen`, `drift`, `pack` |
+| Gothic | `cathedral`, `gargoyles`, `crypt`, `vigil`, `howl` |
 
 Repainting never changes what a program does.
 
