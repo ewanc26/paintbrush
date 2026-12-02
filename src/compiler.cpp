@@ -85,6 +85,12 @@ public:
                     file_scope_declaration_ = false;
                     break;
                 }
+                case Op::Directive_: {
+                    // Raw C preprocessor text, passed through verbatim.
+                    take();
+                    types_ += string_literal("the directive text") + "\n";
+                    break;
+                }
                 case Op::Static_assert_: {
                     take();
                     const std::string at = line_directive(start);
@@ -445,6 +451,7 @@ private:
             case Op::Alignas_:
             case Op::Static_: return line(declaration() + ";");
             case Op::Static_assert_: take(); return line(static_assertion());
+            case Op::Directive_: take(); return string_literal("the directive text") + "\n";
             case Op::Vastart_: {
                 take();
                 if (variadic_last_.empty()) fail_at((look(), at_), "vastart is only valid in a variadic function");

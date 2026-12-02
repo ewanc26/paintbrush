@@ -104,6 +104,10 @@ static_assert EXPR "message"                  checked at build time
 
 Programs are compiled as C23 (`-std=c2x`), so C23 facilities are available.
 
+`directive "TEXT"` copies raw C preprocessor text into the output, at file or
+block scope. It lets a program use `#define` and other directives, and it is
+not checked by Paintbrush: a malformed directive is reported by the C compiler.
+
 Functions may call each other in any order. Types must be declared before use.
 
 ```text
@@ -161,6 +165,7 @@ print EXPR                   no newline
 println (EXPR | none)
 vastart LIST                   va_start, after the last named parameter
 vaend LIST                     va_end
+directive "TEXT"               raw C preprocessor text, copied into the C output
 exit EXPR
 static_assert EXPR "message"  checked at build time, at file or block scope
 ```

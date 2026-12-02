@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**86 of 120 implemented**, 1 partial, 33 planned.
+**87 of 120 implemented**, 1 partial, 32 planned.
 
 ## Language
 
@@ -95,7 +95,7 @@ where calling C might already cover them.
 | `pp.translation-units` | C99 | implemented | import adds another canvas to the program as one translation unit, with each module loaded once and cycles rejected, checked against C in a differential test. Separate compilation and linking of object files are not provided. |
 | `pp.header-interop` | C99 | implemented | System headers are included and their declarations used, matching C in a differential test. |
 | `pp.conditional-compilation` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
-| `pp.macros` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
+| `pp.macros` | C99 | implemented | Macros are defined and used through a directive instruction that passes preprocessor text to C, matching C in a differential test. Paintbrush does not check directives itself. |
 | `pp.variadic-vaopt` | C23 | planned |  |
 | `pp.elifdef` | C23 | planned |  |
 | `pp.warning` | C23 | planned |  |
