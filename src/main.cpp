@@ -165,7 +165,7 @@ int run_program(const pb::Program& program, const std::string& source, const std
     // headers: it is used only where the system lacks <threads.h>.
     const fs::path compat = temp.path / "compat";
     fs::create_directories(compat);
-    write_text((compat / "threads.h").string(), std::string(pb::kCompatThreads));
+    for (const auto& [name, text] : pb::compat_headers()) write_text((compat / name).string(), text);
     std::vector<std::string> build{cc, "-std=c2x", "-O1", "-ffp-contract=off", "-idirafter", compat.string(),
                                    "-Werror=implicit-function-declaration",
                                    "-Werror=incompatible-pointer-types", "-Werror=int-conversion",
