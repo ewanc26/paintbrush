@@ -295,6 +295,26 @@ def main():
         for name in ("hello", "fizzbuzz", "factorial", "primes"):
             check(f"example {name}", run(ROOT / "examples" / f"{name}.png", "--run").returncode == 0)
 
+        # Larger programs, run from their paintings. Those that read input get fixed input.
+        def example(name, stdin=b""):
+            result = run(ROOT / "examples" / f"{name}.png", "--run", stdin=stdin)
+            check(f"example {name}", result.returncode == 0, result.stderr)
+            return result.stdout.decode(errors="replace").splitlines()
+
+        hello_world = b"++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++."
+        check("example brainfuck", example("brainfuck", hello_world) == ["Hello World!"])
+        ordered = example("qsort", b"7\n42 -3 17 9 9 100 0\n")
+        check("example qsort", ordered == ["sorted:", " -3 0 9 9 17 42 100"], ordered)
+        summary = example("csv_summary", b"ada,91\ngrace,88\nlinus,95\nken,70\nmargaret,100\nedsger,64")
+        check("example csv_summary", summary == ["records: 6", "total: 508", "average: 84", "best: margaret (100)"], summary)
+        life = example("life")
+        check("example life", [line for line in life if line.startswith("generation")] == [f"generation {g}" for g in range(4)])
+        check("example life grid", len(life) == 4 * 17 and all(len(row) == 16 for row in life if "." in row or "#" in row))
+        mandelbrot = example("mandelbrot")
+        check("example mandelbrot", len(mandelbrot) == 24 and all(len(row) == 64 for row in mandelbrot))
+        maze = example("maze")
+        check("example maze", len(maze) == 19 and all(len(row) == 31 for row in maze) and maze[1][1] == "*" and maze[17][29] == "*")
+
     if failures:
         sys.exit(f"{failures} smoke test(s) failed")
     print("smoke tests passed")
