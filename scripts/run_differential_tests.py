@@ -16,8 +16,8 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "differential"
-# compat/ holds a <threads.h> fallback, searched only where the system lacks one.
-C_FLAGS = ["-std=c2x", "-w", "-ffp-contract=off", "-idirafter", str(ROOT / "compat")]
+# compat/ holds the C11 <threads.h> used on every platform, so results match across systems.
+C_FLAGS = ["-std=c2x", "-w", "-ffp-contract=off", "-I", str(ROOT / "compat")]
 
 
 def run(command, stdin=b""):
