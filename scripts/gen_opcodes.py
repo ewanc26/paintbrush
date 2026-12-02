@@ -46,6 +46,7 @@ thrdt
 mtxt
 cndt
 threadlocal
+constexpr
 typeof
 auto
 nullptr

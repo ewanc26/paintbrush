@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**110 of 120 implemented**, 4 partial, 6 planned.
+**111 of 120 implemented**, 4 partial, 5 planned.
 
 ## Language
 
@@ -35,7 +35,7 @@ where calling C might already cover them.
 | `types.aliases` | C99 | implemented | typedef of scalar, array and function pointer types. |
 | `types.typeof` | C23 | implemented | typeof of an expression as a declaration type matches C23 typeof in a differential test. typeof_unqual and typeof applied to a type name remain pending. |
 | `types.auto-inference` | C23 | implemented | let auto infers a block-scope object's type from its initializer, matching C23 auto in a differential test. File-scope auto is rejected with the source position, as C requires. |
-| `types.constexpr` | C23 | planned | Not implemented: constexpr fails on Clang 18, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
+| `types.constexpr` | C23 | implemented | constexpr objects at file and block scope, with constant initializers that use other constexpr objects, match C23 in a differential test. Constexpr functions and pointers are not provided. |
 | `expr.integer-constant-expressions` | C99 | implemented | Array bounds given by integer constant expressions, sizeof of arrays, match C in a differential test. |
 | `expr.integer-promotions` | C99 | implemented | Operands narrower than int promote to int in arithmetic and printing, and conversions wrap as in C, matching C in differential tests. |
 | `expr.value-categories` | C99 | implemented | Assignment to declared lvalues and reads of them match C in a differential test. |
