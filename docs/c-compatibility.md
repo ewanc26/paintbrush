@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**110 of 120 implemented**, 3 partial, 7 planned.
+**110 of 120 implemented**, 4 partial, 6 planned.
 
 ## Language
 
@@ -113,7 +113,7 @@ where calling C might already cover them.
 | `concurrency.threads` | C11 | implemented | Creating and joining threads with thrd_create and thrd_join, sharing an atomic counter, matches C in a differential test. Every platform runs Paintbrush's own C11 threads API (compat/threads.h, over POSIX threads), so results match everywhere. |
 | `concurrency.thread-local` | C11 | implemented | Thread-local objects, declared with _Thread_local and initialized per thread, keep separate values in threads, matching C in a differential test. |
 | `concurrency.sync` | C11 | foundation | Mutexes from <threads.h> (mtx_init, mtx_lock, mtx_unlock, mtx_destroy) protect a shared counter across threads, matching C in a differential test. Condition variables and recursive or timed mutexes are not yet tested. |
-| `concurrency.memory-model` | C11 | planned | Not implemented: observing memory orderings needs concurrent threads. See concurrency.threads. |
+| `concurrency.memory-model` | C11 | foundation | A release store and acquire load pass data between two threads, matching C in a differential test. This shows one message-passing pattern; the other memory orderings and their guarantees are not separately tested. |
 
 ## Library
 
