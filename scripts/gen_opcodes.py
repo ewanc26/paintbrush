@@ -39,6 +39,7 @@ import
 atomic
 directive
 complex
+attribute
 typeof
 auto
 nullptr

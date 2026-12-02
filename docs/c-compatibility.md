@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**103 of 120 implemented**, 2 partial, 15 planned.
+**104 of 120 implemented**, 2 partial, 14 planned.
 
 ## Language
 
@@ -61,7 +61,7 @@ where calling C might already cover them.
 | `decl.designated-initializers` | C99 | implemented | Member and index designators. |
 | `decl.empty-initialization` | C23 | implemented | Objects declared without an initializer are zero-initialized, matching C in differential tests. |
 | `decl.static-assert` | C11 | implemented | static_assert at file and block scope, checked by C _Static_assert in differential tests. A failed assertion reports the source line and message. |
-| `decl.attributes` | C23 | planned | C23 attribute syntax is not in the grammar, and raw directive text does not count as parity. Needs a grammar decision. |
+| `decl.attributes` | C23 | implemented | A C23 attribute on a declaration, such as [[maybe_unused]], matches C in a differential test. Attributes on other syntax, and attribute arguments, are not provided. |
 | `control.if` | C99 | implemented | if and else. |
 | `control.while` | C99 | implemented | while loops. |
 | `control.do-while` | C99 | implemented | do loops. |
