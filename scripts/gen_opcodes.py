@@ -42,6 +42,9 @@ complex
 attribute
 jmpbuf
 wstr
+thrdt
+mtxt
+cndt
 typeof
 auto
 nullptr
