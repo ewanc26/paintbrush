@@ -98,7 +98,7 @@ union  NAME (field TYPE NAME)* end
 enum   NAME (NAME [set EXPR])* end
 typedef TYPE NAME
 static_assert EXPR "message"                  checked at build time
-[alignas N] [static] var TYPE NAME              zero initialised
+[attribute "NAME"] [alignas N] [static] var TYPE NAME   zero initialised; attribute writes [[NAME]] (C23)
 [alignas N] [static] let TYPE NAME INIT     TYPE may be auto (C23), block scope only
 ```
 
