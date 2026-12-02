@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**114 of 120 implemented**, 4 partial, 2 planned.
+**115 of 120 implemented**, 4 partial, 1 planned.
 
 ## Language
 
