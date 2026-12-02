@@ -38,6 +38,7 @@ vararg valist vastart vaarg vaend
 import
 atomic
 directive
+complex
 typeof
 auto
 nullptr
