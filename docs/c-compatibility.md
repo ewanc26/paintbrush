@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**102 of 120 implemented**, 1 partial, 17 planned.
+**102 of 120 implemented**, 2 partial, 16 planned.
 
 ## Language
 
@@ -17,10 +17,10 @@ where calling C might already cover them.
 | `types.integer-model` | C99 | implemented | Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests. |
 | `types.bitint` | C23 | planned | Not implemented: _BitInt fails on GCC 13, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
 | `types.floating-model` | C99 | implemented | float, double and long double values and their printing match C in differential tests. |
-| `types.complex` | C99 | planned |  |
+| `types.complex` | C99 | planned | No complex type or literals in the grammar, so this row cannot be tested natively. Needs a grammar decision. |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
 | `types.nullptr` | C23 | implemented | The C23 nullptr constant converts to pointers and compares equal to null pointers, matching C23 in differential tests. The nullptr_t type name is not provided, and C23 default initialisation of nullptr_t objects is not exposed. |
-| `types.object-representation` | C99 | planned |  |
+| `types.object-representation` | C99 | foundation | Scalar, pointer, array and struct storage sizes and layouts match C in differential tests. Padding details, effective-type rules and lifetime semantics are not tested. |
 | `types.sizeof-alignof` | C99 | implemented | Alignment of a type matches C _Alignof, and objects can be given a stronger alignment with alignas, checked against C _Alignas in differential tests. Alignment of expressions, struct fields and _Alignas on types remain pending. |
 | `types.qualifiers` | C11 | implemented | volatile objects and restrict-qualified pointers match C in differential tests. Qualified array-typedef compatibility rules and _Atomic remain pending. |
 | `types.pointers` | C99 | implemented | Address-of, indirection, arithmetic, pointers to pointers, const qualification and null. |
@@ -61,7 +61,7 @@ where calling C might already cover them.
 | `decl.designated-initializers` | C99 | implemented | Member and index designators. |
 | `decl.empty-initialization` | C23 | implemented | Objects declared without an initializer are zero-initialized, matching C in differential tests. |
 | `decl.static-assert` | C11 | implemented | static_assert at file and block scope, checked by C _Static_assert in differential tests. A failed assertion reports the source line and message. |
-| `decl.attributes` | C23 | planned |  |
+| `decl.attributes` | C23 | planned | C23 attribute syntax is not in the grammar, and raw directive text does not count as parity. Needs a grammar decision. |
 | `control.if` | C99 | implemented | if and else. |
 | `control.while` | C99 | implemented | while loops. |
 | `control.do-while` | C99 | implemented | do loops. |
@@ -142,7 +142,7 @@ where calling C might already cover them.
 | `lib.stdnoreturn` | C11 | implemented | noreturn from <stdnoreturn.h>, as the macro, matches Paintbrush's noreturn function in a differential test that exits from a noreturn function. |
 | `lib.string` | C99 | implemented | strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested. |
 | `lib.tgmath` | C99 | implemented | sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered. |
-| `lib.threads` | C11 | planned |  |
+| `lib.threads` | C11 | planned | <threads.h> is absent on macOS, so this row cannot pass CI on both platforms. See concurrency.threads. |
 | `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
 | `lib.uchar` | C11 | planned | <uchar.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
 | `lib.wchar` | C99 | planned | Needs wide string and character literals (L"...", L'x') in the grammar, which Paintbrush does not have. It stays planned. |
