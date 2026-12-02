@@ -73,8 +73,8 @@ enum Layout {
     kMountains, kDesert, kOcean, kForest, kCosmos, kCity,  // country
     kOverworld, kMineshaft, kNetherworld, kVoidlands,      // blocky
     kReef, kWreck, kTrench, kKelp,                         // deep sea
-    kAurora, kBlizzard, kFrozen, kDrift,                   // frozen north
-    kCathedral, kGargoyles, kCrypt, kVigil                 // gothic
+    kAurora, kBlizzard, kFrozen, kDrift, kPack,            // frozen north
+    kCathedral, kGargoyles, kCrypt, kVigil, kHowl          // gothic
 };
 
 // Seeds choose among the first eighteen layouts only, so every seeded painting
@@ -210,7 +210,8 @@ public:
         // The newer themes draw no random numbers from rng, so the seeded
         // scenes above are untouched. Their details come from salt instead.
         if (layout >= kReef) {
-            ink = kThemeInks[(layout - kReef) / 4][chance(0, 0, salt) < 0.5 ? 0 : 1];
+            const int theme = layout >= kCathedral ? 2 : layout >= kAurora ? 1 : 0;
+            ink = kThemeInks[theme][chance(0, 0, salt) < 0.5 ? 0 : 1];
             for (const double at : {0.12, 0.34, 0.6, 0.84})
                 grow(coral, at, 1.0, -1.5708 + 0.5 * (at - 0.5), 0.2, 0.018, 0.5, 3);
             for (int i = 0; i < 4; ++i) {
@@ -253,6 +254,8 @@ public:
             case kGargoyles: return gargoyles(x, y);
             case kCrypt: return crypt(x, y);
             case kVigil: return vigil(x, y);
+            case kPack: return pack(x, y);
+            case kHowl: return howl(x, y);
             default: return plain(x, y);
         }
     }
@@ -970,6 +973,69 @@ private:
         lancet(c, x, y, 0.5, 0.12, 0.2, 0.7, tone(4), tone(5));
         for (int i = 0; i < 5; ++i) candle(c, x, y, 0.1 + 0.2 * i, 0.92, 0.12 + 0.02 * (i % 2));
         if (chance(int(x * 90), int(y * 90), salt ^ 0xE3) > 0.99) c = tone(5);
+        return c;
+    }
+
+    // ---- wolves and werewolves -------------------------------------------
+
+    // A wolf in profile, facing right, standing on the snow at base and scaled by
+    // s: a body, a head with a long muzzle and a pricked ear, four legs and a low tail.
+    void wolf(Colour& c, double x, double y, double at, double base, double s) const {
+        const Colour fur = tone(0);
+        if (std::pow((x - at) / (0.09 * s), 2) + std::pow((y - (base - 0.05 * s)) / (0.035 * s), 2) < 1) c = fur;
+        if (std::hypot(x - at - 0.1 * s, y - (base - 0.1 * s)) < 0.03 * s) c = fur;
+        for (const double leg : {-0.06, -0.035, 0.035, 0.06})
+            if (on(Segment{at + leg * s, base - 0.04 * s, at + leg * s, base, 0.012 * s}, x, y)) c = fur;
+        if (on(Segment{at + 0.12 * s, base - 0.1 * s, at + 0.17 * s, base - 0.09 * s, 0.012 * s}, x, y)) c = fur;
+        if (on(Segment{at + 0.09 * s, base - 0.12 * s, at + 0.08 * s, base - 0.17 * s, 0.01 * s}, x, y)) c = fur;
+        if (on(Segment{at - 0.09 * s, base - 0.06 * s, at - 0.17 * s, base - 0.11 * s, 0.01 * s}, x, y)) c = fur;
+        if (std::hypot(x - at - 0.11 * s, y - (base - 0.105 * s)) < 0.004 * s) c = tone(5);
+    }
+
+    // A pack of wolves on the snow under an aurora, with a full moon.
+    Colour pack(double x, double y) const {
+        Colour c = mix(tone(0), tone(1), std::min(1.0, y * 2));
+        stars(c, x, y);
+        const double moon = std::hypot(x - 0.3, y - 0.24);
+        if (moon < 0.09) c = tone(6);
+        else if (moon < 0.13) c = mix(c, tone(6), 0.25);
+        const double fold = 0.35 + 0.06 * std::sin(x * 5 + phase);
+        c = mix(c, tone(5), std::max(0.0, 1 - std::abs(y - fold) * 8) * 0.5);
+        if (y > snow_line(x) + 0.03) c = mix(tone(3), tone(4), 0.25 * ridge_noise(x * 40 + y * 10, salt));
+        wolf(c, x, y, 0.18, 0.86, 1.0);
+        wolf(c, x, y, 0.44, 0.93, 1.3);
+        wolf(c, x, y, 0.7, 0.88, 1.05);
+        return c;
+    }
+
+    // A werewolf, upright and howling, with its muzzle to the sky and gold eyes.
+    void werewolf(Colour& c, double x, double y, double at, double base, double s) const {
+        const Colour fur = tone(0);
+        if (std::pow((x - at) / (0.05 * s), 2) + std::pow((y - (base - 0.2 * s)) / (0.1 * s), 2) < 1) c = fur;
+        for (const double leg : {-0.03, 0.03})
+            if (on(Segment{at + leg * s, base - 0.1 * s, at + leg * 1.3 * s, base, 0.02 * s}, x, y)) c = fur;
+        for (const double arm : {-1.0, 1.0})
+            if (on(Segment{at + arm * 0.05 * s, base - 0.25 * s, at + arm * 0.12 * s, base - 0.4 * s, 0.015 * s}, x, y))
+                c = fur;
+        if (std::hypot(x - at, y - (base - 0.34 * s)) < 0.04 * s) c = fur;
+        if (on(Segment{at, base - 0.36 * s, at - 0.01 * s, base - 0.46 * s, 0.018 * s}, x, y)) c = fur;
+        for (const double ear : {-1.0, 1.0})
+            if (on(Segment{at + ear * 0.03 * s, base - 0.37 * s, at + ear * 0.05 * s, base - 0.43 * s, 0.01 * s}, x, y))
+                c = fur;
+        for (const double eye : {-0.015, 0.015})
+            if (std::hypot(x - at - eye * s, y - (base - 0.345 * s)) < 0.005 * s) c = tone(5);
+    }
+
+    // Werewolves howl at a full moon above a battlemented parapet.
+    Colour howl(double x, double y) const {
+        Colour c = mix(tone(0), tone(1), std::min(1.0, y * 1.6));
+        const double moon = std::hypot(x - 0.5, y - 0.3);
+        if (moon < 0.16) c = tone(6);
+        else if (moon < 0.2) c = mix(c, tone(6), 0.25);
+        if (y > 0.72 || (y > 0.68 && std::fmod(x * 6, 1.0) >= 0.5)) c = masonry(x, y, tone(2));
+        werewolf(c, x, y, 0.22, 0.72, 0.75);
+        werewolf(c, x, y, 0.5, 0.72, 1.1);
+        werewolf(c, x, y, 0.8, 0.72, 0.9);
         return c;
     }
 

@@ -64,8 +64,8 @@ eighteen layouts, so the newer ones need `--layout`.
 | Countryside | `mountains`, `desert`, `ocean`, `forest`, `cosmos`, `city` |
 | Blocky | `overworld`, `mineshaft`, `netherworld`, `voidlands` |
 | Deep sea | `reef`, `wreck`, `trench`, `kelp` |
-| Frozen north | `aurora`, `blizzard`, `frozen`, `drift` |
-| Gothic | `cathedral`, `gargoyles`, `crypt`, `vigil` |
+| Frozen north | `aurora`, `blizzard`, `frozen`, `drift`, `pack` |
+| Gothic | `cathedral`, `gargoyles`, `crypt`, `vigil`, `howl` |
 
 Repainting never changes what a program does.
 

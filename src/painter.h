@@ -19,9 +19,9 @@ inline constexpr const char* kLayoutNames[] = {
     // deep sea
     "reef", "wreck", "trench", "kelp",
     // frozen north
-    "aurora", "blizzard", "frozen", "drift",
+    "aurora", "blizzard", "frozen", "drift", "pack",
     // gothic
-    "cathedral", "gargoyles", "crypt", "vigil"};
+    "cathedral", "gargoyles", "crypt", "vigil", "howl"};
 
 // A scene determined entirely by the seed. A
 // negative layout lets the seed choose (among the first eighteen names); otherwise
