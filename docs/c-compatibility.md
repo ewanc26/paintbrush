@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**93 of 120 implemented**, 1 partial, 26 planned.
+**94 of 120 implemented**, 1 partial, 25 planned.
 
 ## Language
 
@@ -133,7 +133,7 @@ where calling C might already cover them.
 | `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
 | `lib.stdalign` | C11 | implemented | alignas and alignof from <stdalign.h>, as macros, match C in a differential test. The macros are checked against their keyword forms in Paintbrush, which has no header. |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
-| `lib.stdatomic` | C11 | planned |  |
+| `lib.stdatomic` | C11 | implemented | atomic_int and atomic_fetch_add from <stdatomic.h>, passed through as C, match C in a differential test. Single-threaded use only. |
 | `lib.stdbool` | C99 | implemented | bool, true and false from <stdbool.h> match C in differential tests. |
 | `lib.stddef` | C99 | implemented | NULL from <stddef.h> used through extern, and size_t's size, match C in a differential test. offsetof and ptrdiff_t are not covered. |
 | `lib.stdint` | C99 | foundation | INT32_MAX from <stdint.h> through extern matches C in a differential test. The intN_t and uintN_t types cannot yet be named in Paintbrush, so the row is partial. |
