@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**115 of 120 implemented**, 4 partial, 1 planned.
+**116 of 120 implemented**, 4 partial, 0 planned.
 
 ## Language
 
@@ -99,7 +99,7 @@ where calling C might already cover them.
 | `pp.variadic-vaopt` | C23 | implemented | __VA_OPT__ passes through to C, so a macro emits its comma only when variadic arguments are given, as in C, in a differential test. |
 | `pp.elifdef` | C23 | implemented | #elifdef from C23 passes through to C and selects the same branch as C in a differential test. |
 | `pp.warning` | C23 | implemented | #warning passes through to C: the program still compiles and prints as C does, in a differential test. The diagnostic text itself is not compared. |
-| `pp.embed` | C23 | planned | Not implemented: #embed fails on both CI compilers. Needs a newer compiler or a design decision on preprocessing. |
+| `pp.embed` | C23 | implemented | #embed, passed through as a directive and resolved from the canvas's directory, initializes an array from a file, matching C in a differential test. Compiled with GCC 15 and Clang 19 on Ubuntu, and Apple clang on macOS. |
 | `pp.predefined-environment` | C23 | implemented | __STDC__ and __STDC_VERSION__ are visible through the directive pass-through and match C under the same compiler in a differential test. The values differ between compilers, so the test compares each program with its own C reference. |
 | `pp.pragma` | C99 | implemented | #pragma STDC FP_CONTRACT passes through to C and the program's output matches C in a differential test. Other pragmas are not checked for effect. |
 

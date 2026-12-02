@@ -60,7 +60,8 @@ uint64_t number(const std::string& option, const std::string& text) {
 
 // Runs argv directly (no shell) and returns its exit status, collecting stderr
 // if asked to.
-int spawn(const std::vector<std::string>& args, std::string* errors = nullptr) {
+int spawn(const std::vector<std::string>& args, std::string* errors = nullptr,
+          const std::string& directory = "") {
     std::vector<char*> argv;
     for (const auto& a : args) argv.push_back(const_cast<char*>(a.c_str()));
     argv.push_back(nullptr);
@@ -69,6 +70,8 @@ int spawn(const std::vector<std::string>& args, std::string* errors = nullptr) {
     const pid_t pid = fork();
     if (pid < 0) throw std::runtime_error("cannot start " + args[0]);
     if (pid == 0) {
+        // #embed searches the current directory, so the compiler runs from the canvas's.
+        if (!directory.empty() && chdir(directory.c_str()) != 0) _exit(127);
         if (errors) {
             dup2(pipes[1], STDERR_FILENO);
             close(pipes[0]);
@@ -166,16 +169,19 @@ int run_program(const pb::Program& program, const std::string& source, const std
     const fs::path compat = temp.path / "compat";
     fs::create_directories(compat);
     for (const auto& [name, text] : pb::compat_headers()) write_text((compat / name).string(), text);
+    // Quoted includes and #embed resolve from the canvas's own directory too.
+    const fs::path parent = fs::path(source).parent_path();
+    std::error_code ignored;
+    const fs::path canvas_dir = fs::absolute(parent.empty() ? fs::path(".") : parent, ignored);
     std::vector<std::string> build{cc, "-std=c2x", "-O1", "-ffp-contract=off", "-idirafter", compat.string(),
                                    "-Werror=implicit-function-declaration",
                                    "-Werror=incompatible-pointer-types", "-Werror=int-conversion",
                                    c_file};
-    const fs::path parent = fs::path(source).parent_path();
-    for (const auto& link : program.link_sources)
-        build.push_back(((parent.empty() ? fs::path(".") : parent) / link).string());
+    // The compiler runs from the canvas's directory, so FFI sources resolve there.
+    for (const auto& link : program.link_sources) build.push_back((canvas_dir / link).string());
     build.insert(build.end(), {"-lm", "-o", binary});
     std::string errors;
-    if (spawn(build, &errors) != 0) {
+    if (spawn(build, &errors, canvas_dir.string()) != 0) {
         const std::string translated = pb::translate_diagnostics(errors, source, cells_wide, map);
         // Linker failures and the like have no location to translate.
         std::cerr << (translated.empty() ? errors : translated);

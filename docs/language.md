@@ -110,7 +110,8 @@ static_assert EXPR "message"                  checked at build time
 Programs are compiled as C23 (`-std=c2x`), so C23 facilities are available.
 
 `directive "TEXT"` copies raw C preprocessor text into the output, at file or
-block scope. It lets a program use `#define` and other directives, and it is
+block scope. The compiler runs in the canvas's directory, so `#embed` and FFI
+source paths are relative to the canvas. It lets a program use `#define` and other directives, and it is
 not checked by Paintbrush: a malformed directive is reported by the C compiler.
 
 Functions may call each other in any order. Types must be declared before use.
