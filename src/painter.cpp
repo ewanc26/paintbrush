@@ -71,7 +71,26 @@ enum Layout {
     kPlain, kLake, kIsles, kTriptych,                      // surreal
     kHenge, kWheel, kPassage, kGrove,                      // pagan
     kMountains, kDesert, kOcean, kForest, kCosmos, kCity,  // country
-    kOverworld, kMineshaft, kNetherworld, kVoidlands       // blocky
+    kOverworld, kMineshaft, kNetherworld, kVoidlands,      // blocky
+    kReef, kWreck, kTrench, kKelp,                         // deep sea
+    kAurora, kBlizzard, kFrozen, kDrift,                   // frozen north
+    kCathedral, kGargoyles, kCrypt, kVigil                 // gothic
+};
+
+// Seeds choose among the first eighteen layouts only, so every seeded painting
+// made before the newer themes is unchanged. The newer layouts need --layout.
+constexpr int kSeeded = 18;
+
+// Palettes for the newer themes: two each, chosen by the seed. Index 0 is the
+// zenith, 1 the middle, 2 the horizon, 3 the darkest, 4 the mid-tone, 5 the accent,
+// 6 the brightest. Each theme has its own palettes and never shares them.
+constexpr Palette kThemeInks[3][2] = {
+    {{0x0B3D5C, 0x06223F, 0x020B1C, 0x0C3B3A, 0x2FB8AC, 0xF5A25D, 0xD7F9FF},   // deep sea
+     {0x1A1F4A, 0x0D3B66, 0x041427, 0x1B4D3E, 0x7BE0D6, 0xFF7F50, 0xE7FFF9}},
+    {{0x0A1B3A, 0x2A5B8C, 0xBFE3F2, 0xDDEFF7, 0x8EC5E0, 0x7CFFC4, 0xFFFFFF},   // frozen north
+     {0x14144A, 0x3E2F78, 0xB7C9F2, 0xE9F1FF, 0x6F8FD6, 0xB4FFE3, 0xFFFFFF}},
+    {{0x0B0812, 0x2B2233, 0x4B3850, 0x1A1420, 0x8A2B3F, 0xE8B04B, 0xFFE9B0},   // gothic
+     {0x0E0A14, 0x3A2A48, 0x5E4A6E, 0x1F1828, 0x2E6B5E, 0xF0C36A, 0xFFF3D1}},
 };
 
 constexpr double kTau = 6.283185307179586;
@@ -133,7 +152,7 @@ public:
         zenith = hex(p[0]), middle = hex(p[1]), low = hex(p[2]), dark = hex(p[3]);
         pale = hex(p[4]), accent = hex(p[5]), bright = hex(p[6]);
 
-        const int drawn = int(rng.next() % std::size(kLayoutNames));
+        const int drawn = int(rng.next() % kSeeded);
         layout = wanted < 0 ? drawn : wanted;
         horizon = layout == kLake ? rng.between(0.54, 0.6) : rng.between(0.52, 0.66);
         swirl = rng.between(5, 11), phase = rng.between(0, kTau);
@@ -187,6 +206,20 @@ public:
         }
         std::sort(stones.begin(), stones.end(),
                   [](const Stone& a, const Stone& b) { return a.base < b.base; });
+
+        // The newer themes draw no random numbers from rng, so the seeded
+        // scenes above are untouched. Their details come from salt instead.
+        if (layout >= kReef) {
+            ink = kThemeInks[(layout - kReef) / 4][chance(0, 0, salt) < 0.5 ? 0 : 1];
+            for (const double at : {0.12, 0.34, 0.6, 0.84})
+                grow(coral, at, 1.0, -1.5708 + 0.5 * (at - 0.5), 0.2, 0.018, 0.5, 3);
+            for (int i = 0; i < 4; ++i) {
+                const double ox = 0.2 + 0.6 * chance(i, 0, salt ^ 0xC2);
+                const double oy = 0.62 + 0.3 * chance(i, 1, salt ^ 0xC2);
+                for (int k = 0; k < 6; ++k)
+                    grow(cracks, ox, oy, k * kTau / 6 + 0.4 * chance(k, i, salt ^ 0x3F), 0.16, 0.003, 0.45, 2);
+            }
+        }
     }
 
     Colour shade(double x, double y) const {
@@ -208,6 +241,18 @@ public:
             case kMineshaft: return mineshaft(x, y);
             case kNetherworld: return netherworld(x, y);
             case kVoidlands: return voidlands(x, y);
+            case kReef: return reef(x, y);
+            case kWreck: return wreck(x, y);
+            case kTrench: return trench(x, y);
+            case kKelp: return kelp(x, y);
+            case kAurora: return aurora(x, y);
+            case kBlizzard: return blizzard(x, y);
+            case kFrozen: return frozen(x, y);
+            case kDrift: return drift(x, y);
+            case kCathedral: return cathedral(x, y);
+            case kGargoyles: return gargoyles(x, y);
+            case kCrypt: return crypt(x, y);
+            case kVigil: return vigil(x, y);
             default: return plain(x, y);
         }
     }
@@ -674,6 +719,260 @@ private:
 
     // ---- motifs ----------------------------------------------------------
 
+    // A colour from this dream's theme palette.
+    Colour tone(int i) const { return hex(ink[i]); }
+
+    // ---- the deep sea ----------------------------------------------------
+
+    // Water from the surface down, clear above and black below.
+    Colour deep_water(double y) const { return mix(tone(0), tone(2), std::min(1.0, y * 1.2)); }
+
+    // Light falls through the water in slanted shafts that fade with depth.
+    void shafts(Colour& c, double x, double y, double strength) const {
+        const double ray = std::sin(x * 13 + 2 * std::sin(y * 4 + phase));
+        if (y < 0.75 && ray > 0.62 + 0.3 * y) c = mix(c, tone(6), strength * (1 - y / 0.75));
+    }
+
+    // Sand on the sea bed, speckled with paler grains.
+    void sand(Colour& c, double x, double y, double floor_at) const {
+        if (y < floor_at) return;
+        c = mix(tone(3), tone(4), 0.25 + 0.3 * chance(int(x * 48), int(y * 48), salt ^ 0x5A));
+    }
+
+    // A coral garden in clear shallows, with specks of light drifting up.
+    Colour reef(double x, double y) const {
+        Colour c = deep_water(y);
+        shafts(c, x, y, 0.35);
+        sand(c, x, y, 0.8 + 0.03 * std::sin(x * 9 + phase));
+        for (const Segment& s : coral)
+            if (on(s, x, y)) c = mix(tone(5), tone(4), 0.2 + 0.6 * y);
+        if (chance(int(x * 60), int(y * 60), salt ^ 0xB0) > 0.99) c = tone(6);
+        return c;
+    }
+
+    // A sunken hull lies tilted on the sea bed, its lamps still lit.
+    Colour wreck(double x, double y) const {
+        Colour c = deep_water(y);
+        shafts(c, x, y, 0.3);
+        sand(c, x, y, 0.8);
+        const double hx = x - 0.5, hy = y - 0.74;
+        const double u = hx * 0.98 + hy * 0.2, v = -hx * 0.2 + hy * 0.98;
+        if (std::abs(u) < 0.34 && std::abs(v) < 0.045 + 0.02 * u) c = std::abs(v) > 0.035 ? tone(4) : tone(3);
+        for (const double port : {-0.24, -0.12, 0.0, 0.12, 0.24}) {
+            const double d = std::hypot(u - port, v);
+            if (d < 0.014) c = tone(5);
+            else if (d < 0.03) c = mix(c, tone(5), 0.3);
+        }
+        if (on(Segment{0.62, 0.62, 0.47, 0.16, 0.008}, x, y)) c = tone(3);
+        return c;
+    }
+
+    // Hydrothermal vents on a black floor, their plumes lit from within.
+    Colour trench(double x, double y) const {
+        Colour c = mix(tone(2), tone(3), std::min(1.0, y * 1.5));
+        const double vents[] = {0.2, 0.5, 0.8}, heights[] = {0.24, 0.42, 0.18};
+        for (int i = 0; i < 3; ++i) {
+            const double vx = vents[i], top = 0.9 - heights[i];
+            if (y > top && y < 0.9 && std::abs(x - vx) < 0.025) c = tone(3);
+            const double rise = top - y;
+            if (y <= top && rise < 0.4) {
+                const double sway = vx + 0.02 * std::sin(rise * 30 + phase) * rise * 3;
+                const double spread = 0.015 + rise * 0.08;
+                if (std::abs(x - sway) < spread) c = mix(c, tone(5), 0.7 * (1 - rise / 0.4));
+            }
+            if (std::hypot(x - vx, (y - top) * 2) < 0.04) c = tone(6);
+        }
+        sand(c, x, y, 0.9);
+        if (chance(int(x * 80), int(y * 80), salt ^ 0xE1) > 0.993) c = tone(4);
+        return c;
+    }
+
+    // A kelp forest rising from the sea bed to a surface full of light.
+    Colour kelp(double x, double y) const {
+        Colour c = mix(tone(6), tone(1), std::min(1.0, y * 2.2));
+        for (int i = 0; i < 6; ++i) {
+            const double base = (i + 0.5) / 6 + 0.03 * std::sin(i * 3.1 + phase);
+            const double at = base + 0.05 * std::sin(y * 7 + i * 1.7 + phase) * y;
+            if (y > 0.05 && std::abs(x - at) < 0.012 + 0.006 * std::sin(y * 40 + i)) c = tone(3);
+            if (y > 0.05 && std::sin(y * 50 + i * 2.3) > 0.8 && std::abs(x - at) < 0.035) c = tone(4);
+        }
+        sand(c, x, y, 0.93);
+        return c;
+    }
+
+    // ---- the frozen north ------------------------------------------------
+
+    void stars(Colour& c, double x, double y) const {
+        if (chance(int(x * 140), int(y * 140), salt ^ 0x77) > 0.993) c = tone(6);
+    }
+
+    // A snow-laden spruce: a dark body with pale snow along its tiers.
+    void spruce(Colour& c, double x, double y, double at, double base, double height) const {
+        const double dy = base - y;
+        if (dy < 0 || dy > height) return;
+        const double w = 0.045 * (1 - dy / height) + 0.004;
+        if (std::abs(x - at) < w) c = std::abs(x - at) > w * 0.75 ? tone(3) : tone(0);
+    }
+
+    // The snowy ground, which rises and falls gently.
+    double snow_line(double x) const { return 0.8 + 0.03 * ridge_noise(x * 6, salt); }
+
+    // Curtains of aurora over a snowy valley.
+    Colour aurora(double x, double y) const {
+        Colour c = mix(tone(0), tone(1), std::min(1.0, y * 2));
+        const double fold = 0.2 + 0.09 * std::sin(x * 4 + phase) + 0.04 * std::sin(x * 11 - phase);
+        const double near = std::max(0.0, 1 - std::abs(y - fold) * 6);
+        const double streak = 0.5 + 0.5 * std::sin(x * 70 + std::sin(y * 9 + phase) * 4);
+        c = mix(c, tone(5), near * streak * 0.9);
+        stars(c, x, y);
+        if (y > snow_line(x)) c = mix(tone(3), tone(4), 0.3 * ridge_noise(x * 40 + y * 10, salt));
+        for (const double at : {0.12, 0.3, 0.72, 0.9}) spruce(c, x, y, at, snow_line(at) + 0.02, 0.22);
+        return c;
+    }
+
+    // A white-out: streaks of snow, a moon behind cloud, and one lit cabin.
+    Colour blizzard(double x, double y) const {
+        Colour c = mix(tone(3), tone(2), y);
+        if (std::sin((x + y * 0.5) * 110 + std::sin(y * 7 + phase) * 2) > 0.7) c = mix(c, tone(6), 0.5);
+        const double d = std::hypot(x - 0.28, y - 0.25);
+        if (d < 0.1) c = mix(c, tone(6), 0.5 * (1 - d / 0.1));
+        if (y > 0.8 && std::sin(x * 20 + y * 30) > 0.6) c = tone(4);
+        // The cabin: walls, a sloping roof, and one window.
+        const double cx = 0.72, base = 0.82, top = base - 0.2;
+        if (std::abs(x - cx) < 0.06 && y > base - 0.12 && y < base) c = tone(0);
+        if (y > top && y <= base - 0.12 && std::abs(x - cx) < 0.06 * (y - top) / 0.08) c = tone(0);
+        if (std::abs(x - cx - 0.025) < 0.012 && std::abs(y - (base - 0.07)) < 0.012) c = tone(5);
+        return c;
+    }
+
+    // A frozen lake under the moon, its ice cracked outward from points beneath.
+    Colour frozen(double x, double y) const {
+        const double shore = 0.5;
+        if (y < shore) {
+            Colour c = mix(tone(0), tone(2), y * 2);
+            stars(c, x, y);
+            const double moon = std::hypot(x - 0.7, y - 0.22);
+            if (moon < 0.07) c = tone(6);
+            else if (moon < 0.1) c = mix(c, tone(6), 0.3);
+            return c;
+        }
+        const double depth = y - shore;
+        Colour c = mix(tone(4), tone(1), 0.4 + depth * 1.2);
+        if (std::abs(x - 0.7) < 0.03 + depth * 0.1) c = mix(c, tone(6), 0.6 - depth * 0.5);
+        for (const Segment& s : cracks)
+            if (on(s, x, y)) c = mix(c, tone(0), 0.8);
+        if (x < 0.07 || x > 0.93) c = tone(3);
+        return c;
+    }
+
+    // Wind-combed dunes of snow with ice spires standing on them.
+    double dune_line(double x) const { return 0.66 + 0.06 * std::sin(x * 5 + phase) + 0.03 * std::sin(x * 13); }
+
+    Colour drift(double x, double y) const {
+        Colour c = mix(tone(0), tone(2), std::min(1.0, y * 1.4));
+        if (chance(int(x * 110), int(y * 110), salt ^ 0x33) > 0.985) c = tone(3);
+        if (y > dune_line(x)) {
+            c = tone(3);
+            if (std::sin((y - dune_line(x)) * 60 + x * 8) > 0.6) c = mix(c, tone(4), 0.5);
+        }
+        for (const double at : {0.2, 0.5, 0.82}) {
+            const double dy = dune_line(at) + 0.03 - y, height = 0.26;
+            if (dy < 0 || dy > height) continue;
+            const double w = 0.03 * (1 - dy / height);
+            if (std::abs(x - at) < w) c = x < at ? tone(6) : tone(4);
+        }
+        return c;
+    }
+
+    // ---- the gothic ------------------------------------------------------
+
+    // Ashlar masonry: courses of stone, with joints offset from row to row.
+    Colour masonry(double x, double y, Colour stone) const {
+        const double row = std::floor(y * 16);
+        const double joint = std::fmod(x * 8 + (std::fmod(row, 2) == 0 ? 0 : 0.5), 1.0);
+        Colour c = mix(stone, tone(3), 0.2 * chance(int(x * 64), int(y * 64), salt ^ 0x44));
+        if (std::fmod(y * 16, 1.0) < 0.08 || joint < 0.06) c = mix(c, tone(3), 0.7);
+        return c;
+    }
+
+    // A candle: a pale stick, a gold flame with a bright heart, and warm light
+    // spilling over the stone around it.
+    void candle(Colour& c, double x, double y, double at, double base, double height) const {
+        const double flame_y = base - height - 0.02;
+        const double glow = std::max(0.0, 1 - std::hypot(x - at, y - flame_y) / 0.2);
+        c = mix(c, tone(5), glow * 0.3);
+        if (std::abs(x - at) < 0.008 && y < base && y > base - height) c = tone(6);
+        const double f = std::hypot((x - at) / 0.012, (y - flame_y) / 0.025);
+        if (f < 1) c = f < 0.5 ? tone(6) : tone(5);
+    }
+
+    // A pointed window of coloured glass, lit from behind and barred with lead.
+    void lancet(Colour& c, double x, double y, double at, double top, double width, double bottom, Colour a,
+                Colour b) const {
+        const double d = std::abs(x - at);
+        if (d > width / 2 || y < top || y > bottom || y < top + 1.6 * d) return;
+        c = std::sin((x - at) * 90) > 0 ? a : b;
+        if (std::fmod(y * 14, 1.0) < 0.12) c = mix(c, tone(0), 0.5);
+        if (d < 0.004) c = tone(0);
+    }
+
+    // The cathedral: masonry walls, a rose window, and tall lancets of glass.
+    Colour cathedral(double x, double y) const {
+        Colour c = masonry(x, y, mix(tone(1), tone(0), y));
+        const double rx = x - 0.5, ry = y - 0.24, rd = std::hypot(rx, ry);
+        if (rd < 0.15) {
+            const bool petal = std::sin(std::atan2(ry, rx) * 12 + phase) > 0;
+            c = petal ? tone(4) : tone(5);
+            if (rd < 0.04 || std::abs(rd - 0.09) < 0.008) c = tone(0);
+        }
+        for (const double at : {0.18, 0.4, 0.6, 0.82}) lancet(c, x, y, at, 0.42, 0.12, 0.9, tone(4), tone(5));
+        candle(c, x, y, 0.3, 0.98, 0.1);
+        candle(c, x, y, 0.7, 0.98, 0.1);
+        return c;
+    }
+
+    // A crouched gargoyle on the parapet: a dark body and head, and eyes of gold.
+    void gargoyle(Colour& c, double x, double y, double at) const {
+        const double bx = (x - at) / 0.06, by = (y - 0.55) / 0.045;
+        if (bx * bx + by * by < 1) c = tone(0);
+        if (std::hypot(x - at - 0.05, y - 0.5) < 0.03) c = tone(0);
+        if (on(Segment{at, 0.5, at - 0.12, 0.42, 0.012}, x, y)) c = tone(0);
+        if (std::hypot(x - at - 0.06, y - 0.49) < 0.006) c = tone(5);
+    }
+
+    // Gargoyles on a battlemented parapet under a sky with a moon.
+    Colour gargoyles(double x, double y) const {
+        Colour c = mix(tone(0), tone(1), std::min(1.0, y * 1.6));
+        if (std::sin(x * 220 + y * 25) > 0.996) c = tone(2);
+        const double moon = std::hypot(x - 0.76, y - 0.2);
+        if (moon < 0.06) c = tone(6);
+        else if (moon < 0.1) c = mix(c, tone(6), 0.25);
+        if (y > 0.64 || (y > 0.6 && std::fmod(x * 6, 1.0) >= 0.5)) c = masonry(x, y, tone(2));
+        for (const double at : {0.14, 0.5, 0.86}) gargoyle(c, x, y, at);
+        return c;
+    }
+
+    // A crypt seen end on: vaulted ribs rising from a vanishing point, and candles.
+    Colour crypt(double x, double y) const {
+        const double dx = x - 0.5, dy = y - 0.42, d = std::hypot(dx, dy);
+        const double angle = std::atan2(dy, dx);
+        Colour c = mix(tone(2), tone(3), std::min(1.0, d * 2));
+        if (std::fmod(angle * 8 / kTau + 8, 1.0) < 0.1) c = mix(c, tone(0), 0.8);
+        if (std::fmod(d * 8, 1.0) < 0.1) c = mix(c, tone(0), 0.6);
+        for (const double at : {0.18, 0.5, 0.82}) candle(c, x, y, at, 0.9, 0.14);
+        return c;
+    }
+
+    // A vigil: a wall of stone, a tall window at its heart, a row of candles and
+    // embers drifting up.
+    Colour vigil(double x, double y) const {
+        Colour c = masonry(x, y, mix(tone(0), tone(1), y));
+        lancet(c, x, y, 0.5, 0.12, 0.2, 0.7, tone(4), tone(5));
+        for (int i = 0; i < 5; ++i) candle(c, x, y, 0.1 + 0.2 * i, 0.92, 0.12 + 0.02 * (i % 2));
+        if (chance(int(x * 90), int(y * 90), salt ^ 0xE3) > 0.99) c = tone(5);
+        return c;
+    }
+
     Colour sky(double x, double y) const {
         const double wave = y + 0.05 * std::sin(x * swirl + phase + 6 * y) +
                             0.025 * std::sin(x * swirl * 2.7 - y * 17);
@@ -956,6 +1255,8 @@ private:
     std::vector<Orb> orbs;
     std::vector<Stone> stones;
     std::vector<Segment> tree, antlers, grove;
+    std::vector<Segment> coral, cracks;  // the reef's corals and the lake's ice cracks
+    Palette ink{};                       // the newer themes' palette; unused by the first eighteen
 };
 
 }  // namespace
