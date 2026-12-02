@@ -15,7 +15,7 @@ where calling C might already cover them.
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
 | `types.integer-model` | C99 | implemented | Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests. |
-| `types.bitint` | C23 | planned |  |
+| `types.bitint` | C23 | planned | Not implemented: _BitInt fails on GCC 13, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
 | `types.floating-model` | C99 | implemented | float, double and long double values and their printing match C in differential tests. |
 | `types.complex` | C99 | planned |  |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
@@ -35,7 +35,7 @@ where calling C might already cover them.
 | `types.aliases` | C99 | implemented | typedef of scalar, array and function pointer types. |
 | `types.typeof` | C23 | implemented | typeof of an expression as a declaration type matches C23 typeof in a differential test. typeof_unqual and typeof applied to a type name remain pending. |
 | `types.auto-inference` | C23 | implemented | let auto infers a block-scope object's type from its initializer, matching C23 auto in a differential test. File-scope auto is rejected with the source position, as C requires. |
-| `types.constexpr` | C23 | planned |  |
+| `types.constexpr` | C23 | planned | Not implemented: constexpr fails on Clang 18, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
 | `expr.integer-constant-expressions` | C99 | planned |  |
 | `expr.integer-promotions` | C99 | planned |  |
 | `expr.value-categories` | C99 | planned |  |
@@ -94,14 +94,14 @@ where calling C might already cover them.
 |---|---|---|---|
 | `pp.translation-units` | C99 | implemented | import adds another canvas to the program as one translation unit, with each module loaded once and cycles rejected, checked against C in a differential test. Separate compilation and linking of object files are not provided. |
 | `pp.header-interop` | C99 | implemented | System headers are included and their declarations used, matching C in a differential test. |
-| `pp.conditional-compilation` | C99 | planned |  |
-| `pp.macros` | C99 | planned |  |
+| `pp.conditional-compilation` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
+| `pp.macros` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
 | `pp.variadic-vaopt` | C23 | planned |  |
 | `pp.elifdef` | C23 | planned |  |
 | `pp.warning` | C23 | planned |  |
-| `pp.embed` | C23 | planned |  |
+| `pp.embed` | C23 | planned | Not implemented: #embed fails on both CI compilers. Needs a newer compiler or a design decision on preprocessing. |
 | `pp.predefined-environment` | C23 | planned |  |
-| `pp.pragma` | C99 | planned |  |
+| `pp.pragma` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
 
 ## Concurrency
 
@@ -110,10 +110,10 @@ where calling C might already cover them.
 | `concurrency.atomics` | C11 | implemented | _Atomic objects and pointers to them support reads, writes and increments, matching C in a differential test. The test is single-threaded: it does not exercise concurrent access or the memory orderings. |
 | `concurrency.fences` | C11 | implemented | atomic_thread_fence with memory_order_seq_cst from <stdatomic.h> is called through extern and runs as in C, checked by a differential test. The ordering effects of fences are not observable in single-threaded tests and are not verified. |
 | `concurrency.lock-free` | C11 | implemented | The ATOMIC_INT_LOCK_FREE property macro from <stdatomic.h> is read through extern and reports int atomics as lock-free, matching C in a differential test. Other atomic types and is_lock_free calls are not tested. |
-| `concurrency.threads` | C11 | planned |  |
-| `concurrency.thread-local` | C11 | planned |  |
-| `concurrency.sync` | C11 | planned |  |
-| `concurrency.memory-model` | C11 | planned |  |
+| `concurrency.threads` | C11 | planned | Not implemented: C11 <threads.h> is absent on macOS, so it cannot pass CI on both platforms without a separate backend, which is out of scope here. |
+| `concurrency.thread-local` | C11 | planned | Not implemented: thread-local storage needs threads, which are not supported on both platforms. See concurrency.threads. |
+| `concurrency.sync` | C11 | planned | Not implemented: mutexes and condition variables need <threads.h>, which is absent on macOS. See concurrency.threads. |
+| `concurrency.memory-model` | C11 | planned | Not implemented: observing memory orderings needs concurrent threads. See concurrency.threads. |
 
 ## Library
 
