@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**107 of 120 implemented**, 2 partial, 11 planned.
+**109 of 120 implemented**, 2 partial, 9 planned.
 
 ## Language
 
@@ -110,7 +110,7 @@ where calling C might already cover them.
 | `concurrency.atomics` | C11 | implemented | _Atomic objects and pointers to them support reads, writes and increments, matching C in a differential test. The test is single-threaded: it does not exercise concurrent access or the memory orderings. |
 | `concurrency.fences` | C11 | implemented | atomic_thread_fence with memory_order_seq_cst from <stdatomic.h> is called through extern and runs as in C, checked by a differential test. The ordering effects of fences are not observable in single-threaded tests and are not verified. |
 | `concurrency.lock-free` | C11 | implemented | The ATOMIC_INT_LOCK_FREE property macro from <stdatomic.h> is read through extern and reports int atomics as lock-free, matching C in a differential test. Other atomic types and is_lock_free calls are not tested. |
-| `concurrency.threads` | C11 | planned | Not implemented: C11 <threads.h> is absent on macOS, so it cannot pass CI on both platforms without a separate backend, which is out of scope here. |
+| `concurrency.threads` | C11 | implemented | Creating and joining threads with thrd_create and thrd_join, sharing an atomic counter, matches C in a differential test. On platforms without <threads.h> the test uses Paintbrush's fallback over POSIX threads. |
 | `concurrency.thread-local` | C11 | planned | Not implemented: thread-local storage needs threads, which are not supported on both platforms. See concurrency.threads. |
 | `concurrency.sync` | C11 | planned | Not implemented: mutexes and condition variables need <threads.h>, which is absent on macOS. See concurrency.threads. |
 | `concurrency.memory-model` | C11 | planned | Not implemented: observing memory orderings needs concurrent threads. See concurrency.threads. |
@@ -142,7 +142,7 @@ where calling C might already cover them.
 | `lib.stdnoreturn` | C11 | implemented | noreturn from <stdnoreturn.h>, as the macro, matches Paintbrush's noreturn function in a differential test that exits from a noreturn function. |
 | `lib.string` | C99 | implemented | strlen from <string.h>, called through extern, matches C in a differential test. The rest of <string.h> is not separately tested. |
 | `lib.tgmath` | C99 | implemented | sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered. |
-| `lib.threads` | C11 | planned | <threads.h> is absent on macOS, so this row cannot pass CI on both platforms. See concurrency.threads. |
+| `lib.threads` | C11 | implemented | thrd_create and thrd_join from <threads.h> match C in a differential test. The fallback over POSIX threads is used where the system header is absent. Mutexes, condition variables and thread-local storage are not covered by this row. |
 | `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
 | `lib.uchar` | C11 | planned | <uchar.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
 | `lib.wchar` | C99 | implemented | A wide string literal passed to wcslen from <wchar.h> through extern matches C in a differential test. Wide characters from non-ASCII text, wchar_t objects and the rest of <wchar.h> are not covered. |

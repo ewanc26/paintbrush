@@ -21,6 +21,7 @@
 #include "image.h"
 #include "opcodes.h"
 #include "painter.h"
+#include "compat.h"
 
 namespace fs = std::filesystem;
 
@@ -160,7 +161,12 @@ int run_program(const pb::Program& program, const std::string& source, const std
     const std::string binary = (temp.path / "program").string();
     write_text(c_file, program.c_source);
     // Mistakes C would merely warn about are errors here.
-    std::vector<std::string> build{cc, "-std=c2x", "-O1", "-ffp-contract=off",
+    // compat/threads.h is embedded in the binary; -idirafter makes it a fallback
+    // that only applies where the system lacks <threads.h>.
+    const fs::path compat = temp.path / "compat";
+    fs::create_directories(compat);
+    write_text((compat / "threads.h").string(), std::string(pb::kCompatThreads));
+    std::vector<std::string> build{cc, "-std=c2x", "-O1", "-ffp-contract=off", "-idirafter", compat.string(),
                                    "-Werror=implicit-function-declaration",
                                    "-Werror=incompatible-pointer-types", "-Werror=int-conversion",
                                    c_file};
