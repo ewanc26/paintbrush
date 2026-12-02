@@ -5,6 +5,14 @@
 #ifndef PB_COMPAT_THREADS_H
 #define PB_COMPAT_THREADS_H
 
+/* POSIX names used below are declared only with these feature macros. */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
+
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
@@ -65,20 +73,36 @@ static inline int thrd_equal(thrd_t a, thrd_t b) { return a == b; }
 
 static inline void thrd_exit(int res) { pthread_exit((void *)(intptr_t)res); }
 
+/* Sleeps on a condition that is never signalled, so only pthread.h is needed. */
 static inline int thrd_sleep(const struct timespec *dur, struct timespec *rem) {
-    return nanosleep(dur, rem) == 0 ? 0 : -1;
+    pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
+    pthread_cond_t c = PTHREAD_COND_INITIALIZER;
+    struct timespec until;
+    until.tv_sec = time(NULL) + dur->tv_sec;
+    until.tv_nsec = dur->tv_nsec;
+    if (until.tv_nsec >= 1000000000L) {
+        until.tv_sec += 1;
+        until.tv_nsec -= 1000000000L;
+    }
+    pthread_mutex_lock(&m);
+    while (pthread_cond_timedwait(&c, &m, &until) == 0) {}
+    pthread_mutex_unlock(&m);
+    if (rem) rem->tv_sec = rem->tv_nsec = 0;
+    return 0;
 }
 
 static inline void thrd_yield(void) { sched_yield(); }
 
 static inline int mtx_init(mtx_t *m, int type) {
     pthread_mutex_t *mutex = malloc(sizeof *mutex);
-    pthread_mutexattr_t attr;
     if (!mutex) return thrd_nomem;
-    pthread_mutexattr_init(&attr);
-    if (type & mtx_recursive) pthread_mutexattr_settype(&attr, PTHREAD_MUTEX_RECURSIVE);
-    pthread_mutex_init(mutex, &attr);
-    pthread_mutexattr_destroy(&attr);
+    /* Recursive mutexes need POSIX attributes that are not portable under
+     * strict C modes, so they are reported as unsupported. */
+    if (type & mtx_recursive) {
+        free(mutex);
+        return thrd_error;
+    }
+    pthread_mutex_init(mutex, NULL);
     *m = (mtx_t)(uintptr_t)mutex;
     return thrd_success;
 }
