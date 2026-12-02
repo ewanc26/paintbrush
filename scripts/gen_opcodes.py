@@ -47,6 +47,8 @@ mtxt
 cndt
 threadlocal
 constexpr
+bitint
+ubitint
 typeof
 auto
 nullptr
