@@ -44,4 +44,4 @@ jobs:
       - name: Differential, tooling and donut tests
         run: ctest --test-dir build --output-on-failure
       - name: Differential tests with clang
-        run: python3 scripts/run_differential_tests.py --binary build/paintbrush --cc clang-19
+        run: python3 scripts/run_differential_tests.py --binary build/paintbrush --cc ${{ runner.os == 'Linux' && 'clang-19' || 'clang' }}
