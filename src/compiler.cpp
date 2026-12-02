@@ -654,6 +654,8 @@ private:
                 return "((char)" + std::to_string(v) + ")";
             }
             case Op::Str_: return c_string(bytes());
+            // wstr "text": a wide string literal, L"text" in C.
+            case Op::Wstr_: return "L" + c_string(string_literal("the wide string"));
             case Op::Num_: {
                 const std::string text = bytes();
                 static const std::regex numeric(
