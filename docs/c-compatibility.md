@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**116 of 120 implemented**, 4 partial, 0 planned.
+**117 of 120 implemented**, 3 partial, 0 planned.
 
 ## Language
 
@@ -136,7 +136,7 @@ where calling C might already cover them.
 | `lib.stdatomic` | C11 | implemented | atomic_int and atomic_fetch_add from <stdatomic.h>, passed through as C, match C in a differential test. Single-threaded use only. |
 | `lib.stdbool` | C99 | implemented | bool, true and false from <stdbool.h> match C in differential tests. |
 | `lib.stddef` | C99 | implemented | NULL from <stddef.h> used through extern, and size_t's size, match C in a differential test. offsetof and ptrdiff_t are not covered. |
-| `lib.stdint` | C99 | foundation | INT32_MAX from <stdint.h> through extern matches C in a differential test. The intN_t and uintN_t types cannot yet be named in Paintbrush, so the row is partial. |
+| `lib.stdint` | C99 | implemented | The intN_t and uintN_t types from <stdint.h> wrap, shift and print as C does, checked in a differential test. Their limit macros are covered by the lib.stdint test as well, through extern. |
 | `lib.stdio` | C99 | implemented | Output and input through <stdio.h> (printf, scanf, getchar) match C in differential tests. |
 | `lib.stdlib` | C99 | implemented | Exit with a status through <stdlib.h> matches C in a differential test. |
 | `lib.stdnoreturn` | C11 | implemented | noreturn from <stdnoreturn.h>, as the macro, matches Paintbrush's noreturn function in a differential test that exits from a noreturn function. |

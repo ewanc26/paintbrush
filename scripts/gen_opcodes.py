@@ -52,6 +52,7 @@ ubitint
 typeof
 auto
 nullptr
+i8t i16t i32t i64t u8t u16t u32t u64t
 """.split()
 
 
