@@ -2,7 +2,7 @@
 
 An esoteric programming language whose source code is surrealist pixel art.
 You are not meant to be able to read it. Every picture here is a working program,
-and all eighteen print the same greeting.
+and all thirty print the same greeting.
 
 ### Surreal
 
@@ -32,6 +32,27 @@ and all eighteen print the same greeting.
 | **Overworld**<br>![Blocky hills, trees and a sheep](docs/layouts/overworld.png) | **Mineshaft**<br>![Torchlit tunnels, ore and lava](docs/layouts/mineshaft.png) | **Netherworld**<br>![A violet portal above a sea of lava](docs/layouts/netherworld.png) |
 | **Voidlands**<br>![Pale islands under a square eclipse](docs/layouts/voidlands.png) | | |
 
+### Deep sea
+
+| | | |
+|---|---|---|
+| **Reef**<br>![Coral in clear shallows, with light falling through](docs/layouts/reef.png) | **Wreck**<br>![A sunken hull with its lamps still lit](docs/layouts/wreck.png) | **Trench**<br>![Vents breathing light over a black floor](docs/layouts/trench.png) |
+| **Kelp**<br>![A kelp forest under a bright surface](docs/layouts/kelp.png) | | |
+
+### Frozen north
+
+| | | |
+|---|---|---|
+| **Aurora**<br>![Curtains of aurora over a snowy valley](docs/layouts/aurora.png) | **Blizzard**<br>![A white-out with one lit cabin](docs/layouts/blizzard.png) | **Frozen**<br>![A frozen lake, cracked beneath the moon](docs/layouts/frozen.png) |
+| **Drift**<br>![Ice spires on wind-combed snow](docs/layouts/drift.png) | | |
+
+### Gothic
+
+| | | |
+|---|---|---|
+| **Cathedral**<br>![A rose window and lancets of glass](docs/layouts/cathedral.png) | **Gargoyles**<br>![Gargoyles on a battlemented parapet](docs/layouts/gargoyles.png) | **Crypt**<br>![Vaulted ribs and candles, seen end on](docs/layouts/crypt.png) |
+| **Vigil**<br>![A stone wall, a lit window and a row of candles](docs/layouts/vigil.png) | | |
+
 Underneath, Paintbrush has typed C semantics (pointers, structs, unions,
 function pointers, `switch`, `goto`, C FFI) and compiles through C11 to a
 native binary.
@@ -46,8 +67,9 @@ native binary.
 5. An end pattern finishes the program. It then wraps round and repeats until
    the square is full.
 
-By default each program dreams its own scene in one of eighteen layouts. Each
-layout belongs to one theme and draws only on that theme's components:
+By default each program dreams its own scene in one of the first eighteen layouts.
+The other twelve are chosen with `--layout`. Each layout belongs to one theme and
+draws only on that theme's components:
 
 | Theme | Components |
 |---|---|
@@ -55,6 +77,9 @@ layout belongs to one theme and draws only on that theme's components:
 | Pagan and Celtic | triskele, triple moon, antlered god, ogham stones, tree of life, knotwork |
 | Countryside | sun and moon, birds, mountains, firs, cacti, boats, planets, towers |
 | Blocky | cubes, ore, lava, portals, square suns and sheep |
+| Deep sea | coral, sunken hulls, vents, kelp, sunlight shafts, glowing specks |
+| Frozen north | aurora, spruce, a lit cabin, the moon, ice cracks, ice spires, snowfall |
+| Gothic | masonry, rose windows, lancets, candles, gargoyles, parapets, vaulted ribs |
 
 Or hide the program in a picture of your own.
 
@@ -116,6 +141,12 @@ See [the language reference](docs/language.md).
 | `primes.png` | a sieve |
 | `cat.png` | copies input to output |
 | `donut_engine.png` | a spinning, lit torus |
+| `brainfuck.png` | a Brainfuck interpreter, reading its program from standard input |
+| `life.png` | Conway's Game of Life on a torus |
+| `mandelbrot.png` | the Mandelbrot set, drawn as text |
+| `qsort.png` | sorts numbers with C's `qsort`, calling a Paintbrush comparator |
+| `csv_summary.png` | summarises `name,score` records from standard input |
+| `maze.png` | carves a maze with a seeded generator, then solves it |
 
 ### Donut engine
 
