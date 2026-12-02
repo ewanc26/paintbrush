@@ -21,7 +21,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake zlib1g-dev
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-14 clang-19 cmake zlib1g-dev
+          sudo update-alternatives --install /usr/bin/cc cc /usr/bin/gcc-14 100
       - name: Validate shared capability matrix
         run: python3 scripts/check_capabilities.py --language paintbrush --require-complete
       - name: Validate C99-C23 conformance manifest
@@ -41,4 +44,4 @@ jobs:
       - name: Differential, tooling and donut tests
         run: ctest --test-dir build --output-on-failure
       - name: Differential tests with clang
-        run: python3 scripts/run_differential_tests.py --binary build/paintbrush --cc clang
+        run: python3 scripts/run_differential_tests.py --binary build/paintbrush --cc clang-19
