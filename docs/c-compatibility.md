@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**112 of 120 implemented**, 4 partial, 4 planned.
+**113 of 120 implemented**, 4 partial, 3 planned.
 
 ## Language
 
@@ -147,5 +147,5 @@ where calling C might already cover them.
 | `lib.uchar` | C11 | planned | <uchar.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
 | `lib.wchar` | C99 | implemented | A wide string literal passed to wcslen from <wchar.h> through extern matches C in a differential test. Wide characters from non-ASCII text, wchar_t objects and the rest of <wchar.h> are not covered. |
 | `lib.wctype` | C99 | implemented | iswdigit from <wctype.h>, called through extern on digit and non-digit code points, matches C in a differential test. Wide character classes beyond digits and wide strings are not covered. |
-| `lib.stdbit` | C23 | planned | <stdbit.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
+| `lib.stdbit` | C23 | implemented | C23 <stdbit.h> bit counting and width macros (stdc_count_ones, stdc_leading_zeros, stdc_bit_width, stdc_has_single_bit) match C in a differential test. Paintbrush provides the header where the system lacks it (macOS). Other stdc_ functions are not separately tested. |
 | `lib.stdckdint` | C23 | planned | <stdckdint.h> is absent on GCC 13 (Ubuntu CI), so this row cannot pass CI on both platforms. It stays planned. |
