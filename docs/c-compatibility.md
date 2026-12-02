@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**113 of 120 implemented**, 4 partial, 3 planned.
+**114 of 120 implemented**, 4 partial, 2 planned.
 
 ## Language
 
@@ -144,7 +144,7 @@ where calling C might already cover them.
 | `lib.tgmath` | C99 | implemented | sqrt and pow through <tgmath.h>, called through extern, match C in a differential test. Complex arguments to the type-generic macros are not covered. |
 | `lib.threads` | C11 | implemented | thrd_create and thrd_join from <threads.h> match C in a differential test. Every platform runs Paintbrush's own C11 threads API (compat/threads.h, over POSIX threads). Mutexes, condition variables and thread-local storage are not covered by this row. |
 | `lib.time` | C99 | implemented | time() from <time.h>, called through extern, returns a plausible wall-clock value, matching C in a differential test. Calendar and conversion functions are not separately tested. |
-| `lib.uchar` | C11 | planned | <uchar.h> is absent on macOS, so this row cannot pass CI on both platforms. It stays planned. |
+| `lib.uchar` | C11 | implemented | c16rtomb from C11 <uchar.h>, encoding a code unit to UTF-8, matches C in a differential test. Paintbrush provides the header where the system lacks it (macOS). Multi-unit surrogate-pair decoding across calls is not complete in the fallback. |
 | `lib.wchar` | C99 | implemented | A wide string literal passed to wcslen from <wchar.h> through extern matches C in a differential test. Wide characters from non-ASCII text, wchar_t objects and the rest of <wchar.h> are not covered. |
 | `lib.wctype` | C99 | implemented | iswdigit from <wctype.h>, called through extern on digit and non-digit code points, matches C in a differential test. Wide character classes beyond digits and wide strings are not covered. |
 | `lib.stdbit` | C23 | implemented | C23 <stdbit.h> bit counting and width macros (stdc_count_ones, stdc_leading_zeros, stdc_bit_width, stdc_has_single_bit) match C in a differential test. Paintbrush provides the header where the system lacks it (macOS). Other stdc_ functions are not separately tested. |
