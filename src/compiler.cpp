@@ -302,6 +302,15 @@ private:
         type.replace(type.find('\x01'), 1, declare());
         // Atomic scalars take no braces in Clang, so they are zeroed by plain 0.
         const bool atomic = type.find("_Atomic") != std::string::npos;
+        // An array whose extent names a variable is a variable-length array,
+        // which C does not allow to be initialized.
+        bool variable_length = false;
+        for (size_t open = type.find('['); open != std::string::npos; open = type.find('[', open + 1)) {
+            const size_t close = type.find(']', open);
+            if (close != std::string::npos && type.substr(open, close - open).find("c_") != std::string::npos)
+                variable_length = true;
+        }
+        if (variable_length && op == Op::Var_) return prefix + type;
         const std::string zero = atomic ? "0" : "{0}";
         return prefix + type + " = " + (op == Op::Let_ ? initializer() : zero);
     }

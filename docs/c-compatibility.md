@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**100 of 120 implemented**, 1 partial, 19 planned.
+**101 of 120 implemented**, 1 partial, 18 planned.
 
 ## Language
 
@@ -26,7 +26,7 @@ where calling C might already cover them.
 | `types.pointers` | C99 | implemented | Address-of, indirection, arithmetic, pointers to pointers, const qualification and null. |
 | `types.function-types` | C99 | implemented | Typed parameter and return types lower to C function types and are called with checked arguments, matching C in differential tests. |
 | `types.arrays` | C99 | implemented | Fixed-bound and multidimensional arrays, decay and sizeof. |
-| `types.vla` | C99 | planned |  |
+| `types.vla` | C99 | implemented | Block-scope arrays whose extent is a variable lower to C variable-length arrays, with subscripting and sizeof, matching C in a differential test. Variably modified pointer and parameter types are not covered. |
 | `types.structures` | C99 | implemented | Tagged structures with named fields, positional initialization, nesting, assignment and member access match C in differential tests. Bit-fields are tracked separately. Flexible array members and anonymous members remain pending. |
 | `types.bit-fields` | C99 | implemented | Named unsigned and signed bit-fields, with assignment that truncates to the width, match C in differential tests. Unnamed bit-fields, _BitInt bit-fields and implementation-defined layout queries remain pending. |
 | `types.flexible-array-members` | C99 | planned |  |
