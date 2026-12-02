@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**89 of 120 implemented**, 1 partial, 30 planned.
+**90 of 120 implemented**, 1 partial, 29 planned.
 
 ## Language
 
@@ -101,7 +101,7 @@ where calling C might already cover them.
 | `pp.warning` | C23 | planned |  |
 | `pp.embed` | C23 | planned | Not implemented: #embed fails on both CI compilers. Needs a newer compiler or a design decision on preprocessing. |
 | `pp.predefined-environment` | C23 | planned |  |
-| `pp.pragma` | C99 | planned | Not implemented: Paintbrush does not expose the C preprocessor. Needs a design decision: pass directives through or add Paintbrush macros. |
+| `pp.pragma` | C99 | implemented | #pragma STDC FP_CONTRACT passes through to C and the program's output matches C in a differential test. Other pragmas are not checked for effect. |
 
 ## Concurrency
 
