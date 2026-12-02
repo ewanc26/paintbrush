@@ -40,6 +40,7 @@ atomic
 directive
 complex
 attribute
+jmpbuf
 typeof
 auto
 nullptr

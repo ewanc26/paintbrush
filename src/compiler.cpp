@@ -249,6 +249,7 @@ private:
             // auto infers a declaration's type from its initializer (C23), so the
             // declaration must be let, at block scope.
             case Op::Complex_: return base("double _Complex");
+            case Op::Jmpbuf_: return base("jmp_buf");
             case Op::Auto_:
                 if (file_scope_declaration_) fail_at(where, "auto is only valid for a let at block scope");
                 return base("auto");

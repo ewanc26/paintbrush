@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**105 of 120 implemented**, 2 partial, 13 planned.
+**106 of 120 implemented**, 2 partial, 12 planned.
 
 ## Language
 
@@ -129,7 +129,7 @@ where calling C might already cover them.
 | `lib.limits` | C99 | implemented | Integer limits from <limits.h>, used as values through extern, match C in a differential test. |
 | `lib.locale` | C99 | implemented | setlocale from <locale.h> with LC_ALL, called through extern, returns non-null as in C in a differential test. Locale-dependent formatting is not covered. |
 | `lib.math` | C99 | implemented | Calls to <math.h> functions (hypot, cbrt) match C in a differential test. |
-| `lib.setjmp` | C99 | planned | setjmp takes a jmp_buf, an array type that Paintbrush cannot yet declare in the form setjmp needs. It stays planned. |
+| `lib.setjmp` | C99 | implemented | setjmp and longjmp from <setjmp.h>, with a jmp_buf object, match C in a differential test that jumps back once. Jumps across active function calls are not separately tested. |
 | `lib.signal` | C99 | implemented | signal, raise, SIGUSR1 and SIG_IGN from <signal.h>, used through extern with a masked signal, match C in a differential test. Delivering handlers and asynchronous signals are not covered. |
 | `lib.stdalign` | C11 | implemented | alignas and alignof from <stdalign.h>, as macros, match C in a differential test. The macros are checked against their keyword forms in Paintbrush, which has no header. |
 | `lib.stdarg` | C99 | implemented | va_list, va_start, va_arg and va_end match C <stdarg.h> in a differential test. va_copy is not provided. |
