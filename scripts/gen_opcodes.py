@@ -45,6 +45,7 @@ wstr
 thrdt
 mtxt
 cndt
+threadlocal
 typeof
 auto
 nullptr

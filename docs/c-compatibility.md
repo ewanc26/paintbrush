@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**109 of 120 implemented**, 3 partial, 8 planned.
+**110 of 120 implemented**, 3 partial, 7 planned.
 
 ## Language
 
@@ -111,7 +111,7 @@ where calling C might already cover them.
 | `concurrency.fences` | C11 | implemented | atomic_thread_fence with memory_order_seq_cst from <stdatomic.h> is called through extern and runs as in C, checked by a differential test. The ordering effects of fences are not observable in single-threaded tests and are not verified. |
 | `concurrency.lock-free` | C11 | implemented | The ATOMIC_INT_LOCK_FREE property macro from <stdatomic.h> is read through extern and reports int atomics as lock-free, matching C in a differential test. Other atomic types and is_lock_free calls are not tested. |
 | `concurrency.threads` | C11 | implemented | Creating and joining threads with thrd_create and thrd_join, sharing an atomic counter, matches C in a differential test. Every platform runs Paintbrush's own C11 threads API (compat/threads.h, over POSIX threads), so results match everywhere. |
-| `concurrency.thread-local` | C11 | planned | Not implemented: thread-local storage needs threads, which are not supported on both platforms. See concurrency.threads. |
+| `concurrency.thread-local` | C11 | implemented | Thread-local objects, declared with _Thread_local and initialized per thread, keep separate values in threads, matching C in a differential test. |
 | `concurrency.sync` | C11 | foundation | Mutexes from <threads.h> (mtx_init, mtx_lock, mtx_unlock, mtx_destroy) protect a shared counter across threads, matching C in a differential test. Condition variables and recursive or timed mutexes are not yet tested. |
 | `concurrency.memory-model` | C11 | planned | Not implemented: observing memory orderings needs concurrent threads. See concurrency.threads. |
 

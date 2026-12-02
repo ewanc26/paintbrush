@@ -79,7 +79,8 @@ public:
                 case Op::Let_:
                 case Op::Static_:
                 case Op::Alignas_:
-                case Op::Attribute_: {
+                case Op::Attribute_:
+                case Op::Threadlocal_: {
                     const std::string at = line_directive(start);
                     file_scope_declaration_ = true;
                     globals_ += at + declaration() + ";\n";
@@ -301,7 +302,8 @@ private:
         // attribute "NAME" writes a C23 attribute before the declaration.
         const std::string attribute = accept(Op::Attribute_) ? "[[" + string_literal("the attribute name") + "]] " : "";
         const std::string aligned = accept(Op::Alignas_) ? "_Alignas(" + expression() + ") " : "";
-        const std::string prefix = attribute + aligned + (accept(Op::Static_) ? "static " : "");
+        const std::string thread_storage = accept(Op::Threadlocal_) ? "_Thread_local " : "";
+        const std::string prefix = attribute + aligned + thread_storage + (accept(Op::Static_) ? "static " : "");
         const size_t where = (look(), at_);
         const Op op = take();
         if (op != Op::Var_ && op != Op::Let_) fail_at(where, "static must precede var or let");
@@ -467,6 +469,7 @@ private:
             case Op::Let_:
             case Op::Alignas_:
             case Op::Attribute_:
+            case Op::Threadlocal_:
             case Op::Static_: return line(declaration() + ";");
             case Op::Static_assert_: take(); return line(static_assertion());
             case Op::Directive_: take(); return string_literal("the directive text") + "\n";
