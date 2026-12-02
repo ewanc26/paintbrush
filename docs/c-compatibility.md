@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**104 of 120 implemented**, 2 partial, 14 planned.
+**105 of 120 implemented**, 2 partial, 13 planned.
 
 ## Language
 
@@ -120,7 +120,7 @@ where calling C might already cover them.
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
 | `lib.assert` | C99 | implemented | assert from <assert.h>, called through extern, matches C in a differential test. NDEBUG behaviour is not separately tested. |
-| `lib.complex` | C99 | planned | Needs complex-number literals and the complex type in the grammar, which Paintbrush does not have. It stays planned. |
+| `lib.complex` | C99 | implemented | cimag and cabs from <complex.h>, called through extern on a real-valued complex number, match C in a differential test. Complex literals with imaginary parts are not provided. |
 | `lib.ctype` | C99 | implemented | Calls to <ctype.h> (toupper) match C in a differential test. |
 | `lib.errno` | C99 | implemented | errno from <errno.h> is read and written through extern, and set by strtol on overflow, matching C in a differential test. Other error codes and errno in threads are not separately tested. |
 | `lib.fenv` | C99 | implemented | fegetround and FE_TONEAREST from <fenv.h>, called and read through extern, match C in a differential test. Changing rounding modes and exception flags are not covered. |
