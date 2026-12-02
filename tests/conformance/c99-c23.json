@@ -3,7 +3,7 @@
   "target": "C99-C23 capability parity",
   "features": [
     {"id": "types.integer-model", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/types_sized_integers.png"], "note": "Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests."},
-    {"id": "types.bitint", "revision": "C23", "area": "language", "status": "planned", "tests": [], "note": "Not implemented: _BitInt fails on GCC 13, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate."},
+    {"id": "types.bitint", "revision": "C23", "area": "language", "status": "implemented", "tests": ["tests/differential/types_bitint.png"], "note": "Signed and unsigned bit-precise integers of a given width, with conversion and printing, match C23 _BitInt in a differential test. Wide-width arithmetic and _BitInt rank interactions are not separately tested."},
     {"id": "types.floating-model", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/types_floating.png"], "note": "float, double and long double values and their printing match C in differential tests."},
     {"id": "types.complex", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/types_complex.png"], "note": "The double complex type, with arithmetic and creal, matches C in a differential test. Complex literals and component assignment are not provided."},
     {"id": "types.boolean", "revision": "C99", "area": "language", "status": "implemented", "tests": ["tests/differential/integer_boolean.png"], "note": "_Bool objects, true/false, logical operators and conversion to boolean."},

@@ -253,6 +253,9 @@ private:
             case Op::Complex_: return base("double _Complex");
             case Op::Jmpbuf_: return base("jmp_buf");
             case Op::Thrdt_: return base("thrd_t");
+            // bitint N and ubitint N: C23 _BitInt(N) and unsigned _BitInt(N).
+            case Op::Bitint_: return base("_BitInt(" + expression() + ")");
+            case Op::Ubitint_: return base("unsigned _BitInt(" + expression() + ")");
             case Op::Mtxt_: return base("mtx_t");
             case Op::Cndt_: return base("cnd_t");
             case Op::Auto_:

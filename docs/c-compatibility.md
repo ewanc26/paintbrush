@@ -8,14 +8,14 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**111 of 120 implemented**, 4 partial, 5 planned.
+**112 of 120 implemented**, 4 partial, 4 planned.
 
 ## Language
 
 | Feature | Standard | Status | Notes |
 |---|---|---|---|
 | `types.integer-model` | C99 | implemented | Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests. |
-| `types.bitint` | C23 | planned | Not implemented: _BitInt fails on GCC 13, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
+| `types.bitint` | C23 | implemented | Signed and unsigned bit-precise integers of a given width, with conversion and printing, match C23 _BitInt in a differential test. Wide-width arithmetic and _BitInt rank interactions are not separately tested. |
 | `types.floating-model` | C99 | implemented | float, double and long double values and their printing match C in differential tests. |
 | `types.complex` | C99 | implemented | The double complex type, with arithmetic and creal, matches C in a differential test. Complex literals and component assignment are not provided. |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
