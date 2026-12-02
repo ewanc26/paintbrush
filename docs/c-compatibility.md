@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**101 of 120 implemented**, 1 partial, 18 planned.
+**102 of 120 implemented**, 1 partial, 17 planned.
 
 ## Language
 
@@ -29,7 +29,7 @@ where calling C might already cover them.
 | `types.vla` | C99 | implemented | Block-scope arrays whose extent is a variable lower to C variable-length arrays, with subscripting and sizeof, matching C in a differential test. Variably modified pointer and parameter types are not covered. |
 | `types.structures` | C99 | implemented | Tagged structures with named fields, positional initialization, nesting, assignment and member access match C in differential tests. Bit-fields are tracked separately. Flexible array members and anonymous members remain pending. |
 | `types.bit-fields` | C99 | implemented | Named unsigned and signed bit-fields, with assignment that truncates to the width, match C in differential tests. Unnamed bit-fields, _BitInt bit-fields and implementation-defined layout queries remain pending. |
-| `types.flexible-array-members` | C99 | planned |  |
+| `types.flexible-array-members` | C99 | implemented | A trailing flexible array member in a struct, allocated with malloc and accessed through a pointer to the struct, matches C in a differential test. sizeof excludes the flexible member as in C. |
 | `types.unions` | C99 | implemented | Tagged unions with shared storage. |
 | `types.enumerations` | C23 | implemented | Implicit and explicit enumerator values. |
 | `types.aliases` | C99 | implemented | typedef of scalar, array and function pointer types. |
