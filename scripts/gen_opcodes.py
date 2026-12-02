@@ -41,6 +41,7 @@ directive
 complex
 attribute
 jmpbuf
+wstr
 typeof
 auto
 nullptr

@@ -44,6 +44,7 @@ pattern is its value; any value is allowed.
 |---|---|
 | `lit` | one cell: an integer from 0 to 16777215 |
 | `chr` | one cell: a byte value from 0 to 255 |
+| `wstr` | as `str`, written as a wide string literal `L"..."` (ASCII text in this version) |
 | `str` | one cell holding the byte length, then 3 bytes per cell, first byte highest, zero padded |
 | `num` | as `str`; the bytes spell a C numeric literal such as `0x1F`, `2.5f` or `10ULL` |
 
