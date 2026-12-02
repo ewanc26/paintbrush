@@ -37,6 +37,7 @@ bits
 vararg valist vastart vaarg vaend
 import
 atomic
+directive
 typeof
 auto
 nullptr
