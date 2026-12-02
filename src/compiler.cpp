@@ -80,7 +80,8 @@ public:
                 case Op::Static_:
                 case Op::Alignas_:
                 case Op::Attribute_:
-                case Op::Threadlocal_: {
+                case Op::Threadlocal_:
+                case Op::Constexpr_: {
                     const std::string at = line_directive(start);
                     file_scope_declaration_ = true;
                     globals_ += at + declaration() + ";\n";
@@ -303,10 +304,12 @@ private:
         const std::string attribute = accept(Op::Attribute_) ? "[[" + string_literal("the attribute name") + "]] " : "";
         const std::string aligned = accept(Op::Alignas_) ? "_Alignas(" + expression() + ") " : "";
         const std::string thread_storage = accept(Op::Threadlocal_) ? "_Thread_local " : "";
-        const std::string prefix = attribute + aligned + thread_storage + (accept(Op::Static_) ? "static " : "");
+        const std::string storage = accept(Op::Static_) ? "static " : "";
+        const std::string constant = accept(Op::Constexpr_) ? "constexpr " : "";
+        const std::string prefix = attribute + aligned + thread_storage + storage + constant;
         const size_t where = (look(), at_);
         const Op op = take();
-        if (op != Op::Var_ && op != Op::Let_) fail_at(where, "static must precede var or let");
+        if (op != Op::Var_ && op != Op::Let_) fail_at(where, "static and constexpr must precede var or let");
         // Reserve the name's place: the type comes first in the stream.
         std::string type = typed("\x01");
         type.replace(type.find('\x01'), 1, declare());
@@ -470,6 +473,7 @@ private:
             case Op::Alignas_:
             case Op::Attribute_:
             case Op::Threadlocal_:
+            case Op::Constexpr_:
             case Op::Static_: return line(declaration() + ";");
             case Op::Static_assert_: take(); return line(static_assertion());
             case Op::Directive_: take(); return string_literal("the directive text") + "\n";
