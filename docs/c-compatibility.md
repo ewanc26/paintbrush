@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**109 of 120 implemented**, 2 partial, 9 planned.
+**109 of 120 implemented**, 3 partial, 8 planned.
 
 ## Language
 
@@ -112,7 +112,7 @@ where calling C might already cover them.
 | `concurrency.lock-free` | C11 | implemented | The ATOMIC_INT_LOCK_FREE property macro from <stdatomic.h> is read through extern and reports int atomics as lock-free, matching C in a differential test. Other atomic types and is_lock_free calls are not tested. |
 | `concurrency.threads` | C11 | implemented | Creating and joining threads with thrd_create and thrd_join, sharing an atomic counter, matches C in a differential test. On platforms without <threads.h> the test uses Paintbrush's fallback over POSIX threads. |
 | `concurrency.thread-local` | C11 | planned | Not implemented: thread-local storage needs threads, which are not supported on both platforms. See concurrency.threads. |
-| `concurrency.sync` | C11 | planned | Not implemented: mutexes and condition variables need <threads.h>, which is absent on macOS. See concurrency.threads. |
+| `concurrency.sync` | C11 | foundation | Mutexes from <threads.h> (mtx_init, mtx_lock, mtx_unlock, mtx_destroy) protect a shared counter across threads, matching C in a differential test. Condition variables and recursive or timed mutexes are not yet tested. |
 | `concurrency.memory-model` | C11 | planned | Not implemented: observing memory orderings needs concurrent threads. See concurrency.threads. |
 
 ## Library
