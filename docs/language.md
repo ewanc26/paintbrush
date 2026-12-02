@@ -131,6 +131,8 @@ the module's own directory.
 void bool char schar uchar short ushort int uint long ulong llong ullong
 float double ldouble complex (double _Complex)
 jmpbuf                              jmp_buf from <setjmp.h>, for setjmp and longjmp
+thrdt  mtxt  cndt                   thrd_t, mtx_t and cnd_t from <threads.h>
+[threadlocal]                        _Thread_local, on a declaration (C11)
 ptr TYPE
 array (EXPR | none) TYPE            nest for more dimensions; an EXPR naming a
                                     variable is a variable-length array, left
