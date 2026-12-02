@@ -137,6 +137,7 @@ void bool char schar uchar short ushort int uint long ulong llong ullong
 float double ldouble complex (double _Complex)
 jmpbuf                              jmp_buf from <setjmp.h>, for setjmp and longjmp
 thrdt  mtxt  cndt                   thrd_t, mtx_t and cnd_t from <threads.h>
+i8t i16t i32t i64t  u8t u16t u32t u64t   intN_t and uintN_t from <stdint.h>
 [threadlocal]                        _Thread_local, on a declaration (C11)
 [constexpr]                           constexpr, on a let (C23); the initializer must be constant
 bitint EXPR  ubitint EXPR            _BitInt(N) and unsigned _BitInt(N) (C23)

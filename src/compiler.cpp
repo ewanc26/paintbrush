@@ -253,6 +253,15 @@ private:
             case Op::Complex_: return base("double _Complex");
             case Op::Jmpbuf_: return base("jmp_buf");
             case Op::Thrdt_: return base("thrd_t");
+            // Fixed-width integer types from <stdint.h>.
+            case Op::I8t_: return base("int8_t");
+            case Op::I16t_: return base("int16_t");
+            case Op::I32t_: return base("int32_t");
+            case Op::I64t_: return base("int64_t");
+            case Op::U8t_: return base("uint8_t");
+            case Op::U16t_: return base("uint16_t");
+            case Op::U32t_: return base("uint32_t");
+            case Op::U64t_: return base("uint64_t");
             // bitint N and ubitint N: C23 _BitInt(N) and unsigned _BitInt(N).
             case Op::Bitint_: return base("_BitInt(" + expression() + ")");
             case Op::Ubitint_: return base("unsigned _BitInt(" + expression() + ")");
