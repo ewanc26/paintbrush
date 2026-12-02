@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**94 of 120 implemented**, 1 partial, 25 planned.
+**100 of 120 implemented**, 1 partial, 19 planned.
 
 ## Language
 
@@ -36,9 +36,9 @@ where calling C might already cover them.
 | `types.typeof` | C23 | implemented | typeof of an expression as a declaration type matches C23 typeof in a differential test. typeof_unqual and typeof applied to a type name remain pending. |
 | `types.auto-inference` | C23 | implemented | let auto infers a block-scope object's type from its initializer, matching C23 auto in a differential test. File-scope auto is rejected with the source position, as C requires. |
 | `types.constexpr` | C23 | planned | Not implemented: constexpr fails on Clang 18, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
-| `expr.integer-constant-expressions` | C99 | planned |  |
-| `expr.integer-promotions` | C99 | planned |  |
-| `expr.value-categories` | C99 | planned |  |
+| `expr.integer-constant-expressions` | C99 | implemented | Array bounds given by integer constant expressions, sizeof of arrays, match C in a differential test. |
+| `expr.integer-promotions` | C99 | implemented | Operands narrower than int promote to int in arithmetic and printing, and conversions wrap as in C, matching C in differential tests. |
+| `expr.value-categories` | C99 | implemented | Assignment to declared lvalues and reads of them match C in a differential test. |
 | `expr.arithmetic` | C99 | implemented | Arithmetic on integer and floating operands. |
 | `expr.bitwise` | C99 | implemented | and, or, exclusive or and complement. |
 | `expr.shifts` | C99 | implemented | Left and right shifts. |
@@ -48,12 +48,12 @@ where calling C might already cover them.
 | `expr.subscript-member` | C99 | implemented | Subscripting arrays and member access through structs match C in differential tests. Pointer-to-member through unions is not separately tested. |
 | `expr.casts` | C99 | implemented | Explicit conversions between scalar and pointer types. |
 | `expr.conditional` | C99 | implemented | The conditional operator. |
-| `expr.sequencing` | C23 | planned |  |
+| `expr.sequencing` | C23 | implemented | The comma operator sequences its operands and yields the last, matching C in a differential test. |
 | `expr.function-calls` | C99 | implemented | Calls with arguments and returns, forward calls and calls through function pointers match C in differential tests. |
 | `expr.compound-literals` | C99 | implemented | Compound literals of struct and array type, used as arguments and subscripted, match C in differential tests. Compound literals with an incomplete array type and designated forms beyond the initializer grammar remain pending. |
 | `expr.generic-selection` | C11 | implemented | _Generic selection over scalar types, with a default, matches C in differential tests. Selection over qualified pointer and array types remains pending. |
-| `expr.nullptr-conversions` | C23 | planned |  |
-| `decl.explicit-declarations` | C99 | planned |  |
+| `expr.nullptr-conversions` | C23 | implemented | nullptr converts to and compares with null pointers, matching C23 in a differential test. |
+| `decl.explicit-declarations` | C99 | implemented | Every object is declared with an explicit type before use, matching C in differential tests. |
 | `decl.storage-duration` | C11 | implemented | Static local objects keep their value between calls, matching C in differential tests. |
 | `decl.linkage` | C99 | implemented | File-scope static functions and objects have internal linkage, matching C in differential tests. |
 | `decl.storage-specifiers` | C11 | implemented | static and extern declarations match C in differential tests. |
