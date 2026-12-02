@@ -238,7 +238,7 @@ def main():
             result = run("asm", source, "-o", other, "--layout", layout, "--seed", 1)
             check(f"layout {layout}", run("dis", other).stdout == meaning, result.stderr)
             paintings.add(other.read_bytes())
-        check("layouts differ", len(paintings) == len(layouts) == 18)
+        check("layouts differ", len(paintings) == len(layouts) == 30)
         check("bad layout", b"unknown layout" in run("asm", source, "-o", other, "--layout", "x").stderr)
         check("bad option", run("asm", source, "-o", other, "--cells", "x").returncode == 1)
 

@@ -15,10 +15,17 @@ inline constexpr const char* kLayoutNames[] = {
     // countryside
     "mountains", "desert", "ocean", "forest", "cosmos", "city",
     // blocky
-    "overworld", "mineshaft", "netherworld", "voidlands"};
+    "overworld", "mineshaft", "netherworld", "voidlands",
+    // deep sea
+    "reef", "wreck", "trench", "kelp",
+    // frozen north
+    "aurora", "blizzard", "frozen", "drift",
+    // gothic
+    "cathedral", "gargoyles", "crypt", "vigil"};
 
 // A scene determined entirely by the seed. A
-// negative layout lets the seed choose; otherwise it indexes kLayoutNames.
+// negative layout lets the seed choose (among the first eighteen names); otherwise
+// it indexes kLayoutNames.
 Image dream(uint32_t side, uint64_t seed, int layout = -1);
 
 }  // namespace pb
