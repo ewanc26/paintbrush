@@ -128,7 +128,7 @@ the module's own directory.
 
 ```text
 void bool char schar uchar short ushort int uint long ulong llong ullong
-float double ldouble
+float double ldouble complex (double _Complex)
 ptr TYPE
 array (EXPR | none) TYPE            nest for more dimensions; an EXPR naming a
                                     variable is a variable-length array, left

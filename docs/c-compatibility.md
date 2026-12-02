@@ -8,7 +8,7 @@ syntax. **implemented** rows are backed by a differential test against C;
 **foundation** rows are partial; **planned** rows are not yet claimed, even
 where calling C might already cover them.
 
-**102 of 120 implemented**, 2 partial, 16 planned.
+**103 of 120 implemented**, 2 partial, 15 planned.
 
 ## Language
 
@@ -17,7 +17,7 @@ where calling C might already cover them.
 | `types.integer-model` | C99 | implemented | Sized signed and unsigned integers wrap and convert as in C, matching C in differential tests. |
 | `types.bitint` | C23 | planned | Not implemented: _BitInt fails on GCC 13, one of the two CI compilers on Ubuntu. Needs a CI compiler change or a per-compiler gate. |
 | `types.floating-model` | C99 | implemented | float, double and long double values and their printing match C in differential tests. |
-| `types.complex` | C99 | planned | No complex type or literals in the grammar, so this row cannot be tested natively. Needs a grammar decision. |
+| `types.complex` | C99 | implemented | The double complex type, with arithmetic and creal, matches C in a differential test. Complex literals and component assignment are not provided. |
 | `types.boolean` | C99 | implemented | _Bool objects, true/false, logical operators and conversion to boolean. |
 | `types.nullptr` | C23 | implemented | The C23 nullptr constant converts to pointers and compares equal to null pointers, matching C23 in differential tests. The nullptr_t type name is not provided, and C23 default initialisation of nullptr_t objects is not exposed. |
 | `types.object-representation` | C99 | foundation | Scalar, pointer, array and struct storage sizes and layouts match C in differential tests. Padding details, effective-type rules and lifetime semantics are not tested. |
