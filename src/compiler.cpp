@@ -250,6 +250,9 @@ private:
             // declaration must be let, at block scope.
             case Op::Complex_: return base("double _Complex");
             case Op::Jmpbuf_: return base("jmp_buf");
+            case Op::Thrdt_: return base("thrd_t");
+            case Op::Mtxt_: return base("mtx_t");
+            case Op::Cndt_: return base("cnd_t");
             case Op::Auto_:
                 if (file_scope_declaration_) fail_at(where, "auto is only valid for a let at block scope");
                 return base("auto");
