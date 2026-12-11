@@ -10,6 +10,8 @@
 #include <map>
 #include <fstream>
 #include <iostream>
+#include <ctime>
+#include "support_notice.hpp"
 #include <iterator>
 #include <stdexcept>
 #include <string>
@@ -198,6 +200,7 @@ int run_program(const pb::Program& program, const std::string& source, const std
 }  // namespace
 
 int main(int argc, char** argv) {
+    paintbrush::support::maybeShowSupportHint(std::cerr, isatty(STDOUT_FILENO) && isatty(STDERR_FILENO), paintbrush::support::defaultStatePath(), static_cast<long long>(std::time(nullptr)));
     try {
         std::vector<std::string> args(argv + 1, argv + argc);
         std::string output, cc = std::getenv("PAINTBRUSH_CC") ? std::getenv("PAINTBRUSH_CC") : "cc";
