@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(ZLIB REQUIRED)
 
 add_executable(paintbrush
+  src/support_notice.cpp
   src/main.cpp
   src/image.cpp
   src/canvas.cpp
@@ -21,6 +22,9 @@ endif()
 install(TARGETS paintbrush RUNTIME DESTINATION bin)
 
 enable_testing()
+
+add_executable(support_notice_test tests/support_notice_test.cpp src/support_notice.cpp)
+add_test(NAME support_notice COMMAND support_notice_test)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_test(NAME differential
   COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/scripts/run_differential_tests.py
