@@ -261,8 +261,6 @@ public:
     }
 
 private:
-    // ---- layouts ---------------------------------------------------------
-
     // A chequered plain under a hanging apparition.
     Colour plain(double x, double y) const {
         Colour c = land(x, y);
@@ -298,8 +296,6 @@ private:
         door(c, x, y, door_x, door_base, door_w, door_h);
         return c;
     }
-
-    // ---- sacred places ---------------------------------------------------
 
     // A ring of carved stones on a meadow, beside the tree of life.
     Colour henge(double x, double y) const {
@@ -443,8 +439,6 @@ private:
         return c;
     }
 
-    // ---- wider country ---------------------------------------------------
-
     // Range upon range, each paler than the one in front.
     Colour mountains(double x, double y) const {
         Colour c = sky(x, y * 0.9);
@@ -584,7 +578,7 @@ private:
         return c;
     }
 
-    // ---- blocky worlds, after Minecraft ----------------------------------
+    // Blocky worlds, after Minecraft.
 
     // Rolling hills of cubes under a square sun.
     Colour overworld(double x, double y) const {
@@ -720,12 +714,8 @@ private:
         return c;
     }
 
-    // ---- motifs ----------------------------------------------------------
-
     // A colour from this dream's theme palette.
     Colour tone(int i) const { return hex(ink[i]); }
-
-    // ---- the deep sea ----------------------------------------------------
 
     // Water from the surface down, clear above and black below.
     Colour deep_water(double y) const { return mix(tone(0), tone(2), std::min(1.0, y * 1.2)); }
@@ -802,8 +792,6 @@ private:
         sand(c, x, y, 0.93);
         return c;
     }
-
-    // ---- the frozen north ------------------------------------------------
 
     void stars(Colour& c, double x, double y) const {
         if (chance(int(x * 140), int(y * 140), salt ^ 0x77) > 0.993) c = tone(6);
@@ -886,8 +874,6 @@ private:
         }
         return c;
     }
-
-    // ---- the gothic ------------------------------------------------------
 
     // Ashlar masonry: courses of stone, with joints offset from row to row.
     Colour masonry(double x, double y, Colour stone) const {
@@ -975,8 +961,6 @@ private:
         if (chance(int(x * 90), int(y * 90), salt ^ 0xE3) > 0.99) c = tone(5);
         return c;
     }
-
-    // ---- wolves and werewolves -------------------------------------------
 
     // A wolf in profile, facing right, standing on the snow at base and scaled by
     // s: a body, a head with a long muzzle and a pricked ear, four legs and a low tail.
