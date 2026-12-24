@@ -209,8 +209,6 @@ private:
         Compiler& c_;
     };
 
-    // ---- types -----------------------------------------------------------
-
     // Builds a C declarator for `inner` having the type at the cursor.
     // `quals` are the qualifiers written before the type, applied to whatever
     // this declarator names: on a pointer they follow the '*', as in C.
@@ -299,8 +297,6 @@ private:
             default: fail_at(where, "expected a type");
         }
     }
-
-    // ---- declarations ----------------------------------------------------
 
     // static_assert EXPR "message", checked by the C compiler at build time.
     std::string static_assertion() {
@@ -459,8 +455,6 @@ private:
         types_ += "#define " + alias + " " + symbol + "\n";
     }
 
-    // ---- statements ------------------------------------------------------
-
     // Statements up to and including the closing end.
     std::string body(int indent) {
         std::string out;
@@ -568,8 +562,6 @@ private:
             default: return line(expression() + ";");
         }
     }
-
-    // ---- expressions -----------------------------------------------------
 
     std::string expression() {
         const Depth guard(*this);
